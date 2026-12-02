@@ -729,20 +729,24 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
       log.error(`run: DB update failed; will reconcile next run`);
     }
 
-    if (!anySuccess) {
-      throw new Error(results.map(r => `acct ${r.acct}: ${r.error}`).join('; '));
+    if (anySuccess) {
+      result.ok = true;
+      result.status = allSuccess ? 'published' : 'partial';
+      const primary = results.find(r => r.acct === 0);
+      result.mediaId = primary?.mediaId || results[0]?.mediaId;
+      result.permalink = primary?.permalink || results[0]?.permalink;
+      result.notes.push(`published to ${results.filter(r => r.ok).length}/${accounts.length} account(s)`);
+      for (const r of results) {
+        if (r.ok) result.notes.push(`  acct ${r.acct}: ${r.mediaId}`);
+      }
+    } else {
+      const igErrSummary = results.map(r => `acct ${r.acct}: ${r.error}`).join('; ');
+      result.notes.push(`instagram: all accounts failed (${igErrSummary.slice(0, 180)})`);
+      notify.error(`instagram: all accounts failed for post #${built.postId}: ${igErrSummary.slice(0, 300)}`);
     }
 
-    result.ok = true;
-    result.status = allSuccess ? 'published' : 'partial';
-    const primary = results.find(r => r.acct === 0);
-    result.mediaId = primary?.mediaId || results[0]?.mediaId;
-    result.permalink = primary?.permalink || results[0]?.permalink;
-    result.notes.push(`published to ${results.filter(r => r.ok).length}/${accounts.length} account(s)`);
-    for (const r of results) {
-      if (r.ok) result.notes.push(`  acct ${r.acct}: ${r.mediaId}`);
-    }
-    // -------- YouTube Shorts (additive, never fails the Instagram run)
+    // -------- YouTube Shorts (runs even if Instagram failed)
+    let ytPublished = false;
     if (yt.isConfigured() && !dryRun) {
       let ytAudio = null;
       try {
@@ -757,9 +761,10 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
         store.updatePost(built.postId, { yt_id: ytResult.videoId, yt_error: null });
         result.notes.push(`youtube: ${ytResult.url}`, `  audio: ${ytAudio.note}`);
         log.ok(`youtube: published Short ${ytResult.videoId}`);
+        ytPublished = true;
       } catch (e) {
         const msg = String(e.message || e).slice(0, 900);
-        // The run still succeeds (IG is the primary platform), but make the
+        // The run still succeeds if IG/another platform succeeded, but make the
         // failure impossible to miss: DB column + annotation + webhook.
         store.updatePost(built.postId, { yt_error: msg });
         notify.error(`youtube: publish failed for post #${built.postId}: ${msg}`);
@@ -774,6 +779,16 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
       store.updatePost(built.postId, { yt_error: msg });
       result.notes.push(`youtube: ${msg}`);
       notify.warn(`youtube: ${msg}`);
+    }
+
+    if (!anySuccess) {
+      if (ytPublished) {
+        store.updatePost(built.postId, { status: 'partial' });
+        result.ok = true;
+        result.status = 'partial';
+      } else {
+        throw new Error(results.map(r => `acct ${r.acct}: ${r.error}`).join('; '));
+      }
     }
 
     // -------- Facebook Page Reel (additive cross-post, never fails the IG run)
