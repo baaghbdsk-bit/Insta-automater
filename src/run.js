@@ -124,6 +124,9 @@ async function reconcileStale() {
     let rowDeferred = false;
     let rowFailed = false;
     const mine = normalise(firstLine(row.caption_text));
+    const createdMs = Date.parse(row.created_at || '');
+    const ageMinutes = Number.isFinite(createdMs) ? (Date.now() - createdMs) / 60_000 : Infinity;
+    const staleExpired = ageMinutes >= 120;
 
     for (const acct of accounts) {
       const suffix = acct === 0 ? '' : `_${acct + 1}`;
@@ -163,6 +166,11 @@ async function reconcileStale() {
         const code = status && status.code ? String(status.code).toUpperCase() : '';
 
         if (code === 'PUBLISHED') {
+          if (staleExpired) {
+            log.warn(`reconcile: post #${row.id} acct ${acct} container ${creationId} PUBLISHED after ${Math.round(ageMinutes)}m without media match, skipping`);
+            store.updatePost(row.id, { [creationCol]: null });
+            continue;
+          }
           rowDeferred = true;
           log.warn(`reconcile: post #${row.id} acct ${acct} container ${creationId} is PUBLISHED but media not listed, deferring`);
           continue;
@@ -192,6 +200,11 @@ async function reconcileStale() {
           }
         }
         if (code === 'IN_PROGRESS') {
+          if (staleExpired) {
+            log.warn(`reconcile: post #${row.id} acct ${acct} container still IN_PROGRESS after ${Math.round(ageMinutes)}m, expiring`);
+            store.updatePost(row.id, { [creationCol]: null });
+            continue;
+          }
           rowDeferred = true;
           log.warn(`reconcile: post #${row.id} acct ${acct} container still IN_PROGRESS, deferring`);
           continue;
@@ -199,9 +212,15 @@ async function reconcileStale() {
         if (code === 'ERROR' || code === 'EXPIRED' || code === '') {
           // Don't fail the whole row, just this account
           log.warn(`reconcile: post #${row.id} acct ${acct} container ${code || 'unknown'}, skipping`);
+          store.updatePost(row.id, { [creationCol]: null });
           continue;
         }
         // Unknown status
+        if (staleExpired) {
+          log.warn(`reconcile: post #${row.id} acct ${acct} container status ${code} after ${Math.round(ageMinutes)}m, expiring`);
+          store.updatePost(row.id, { [creationCol]: null });
+          continue;
+        }
         rowDeferred = true;
         log.warn(`reconcile: post #${row.id} acct ${acct} container status ${code} not understood, deferring`);
         continue;
