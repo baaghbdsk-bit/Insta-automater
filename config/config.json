@@ -22,7 +22,7 @@
   "schedule": {
     "timezone": "Asia/Kolkata",
     "times": ["10:00", "18:30", "21:00"],
-    "maxPerDay": 20,
+    "maxPerDay": 3,
     "minGapMinutes": 90
   },
   "instagram": {
