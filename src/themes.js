@@ -80,6 +80,15 @@ const THEMES = {
     tone: 'reading people, staying calm, choosing your battles, empathy',
     queries: ['calm water', 'person thinking', 'zen', 'hands heart', 'quiet room'],
   },
+  // Seasonal: only enters rotation inside the New Year window below, so these
+  // lines never leak into July. Phase-aware selection keeps the arc: year-end
+  // reflection -> the things left unsaid -> new-year truths.
+  new_year: {
+    music: 'growth',
+    seasonal: true,
+    tone: 'the year ending, the lies of January, time passing, starting again without ceremony',
+    queries: ['fireworks', 'midnight clock', 'city lights night', 'winter street', 'calendar'],
+  },
 };
 
 const THEME_KEYS = Object.keys(THEMES);
@@ -91,4 +100,39 @@ function themeFor(mood) {
   return THEME_KEYS.find((t) => THEMES[t].music === mood) || 'motivation';
 }
 
-module.exports = { THEMES, THEME_KEYS, MUSIC_MOODS, VISUAL_VARIANTS, themeFor };
+/** Month/day in the channel timezone, independent of the runner's clock. */
+function istMonthDay(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(now);
+  const get = (type) => Number(parts.find((p) => p.type === type)?.value);
+  return { month: get('month'), day: get('day') };
+}
+
+/**
+ * New Year content window. Dec 8 -> Jan 3, split into three phases so the
+ * rotation follows the calendar instead of dumping all 51 lines at once.
+ */
+function newYearPhase(now = new Date()) {
+  const { month, day } = istMonthDay(now);
+  if (month === 12 && day >= 8 && day <= 25) return 'build';
+  if (month === 12 && day >= 26 && day <= 30) return 'unspoken';
+  if ((month === 12 && day === 31) || (month === 1 && day <= 3)) return 'new_year';
+  return null;
+}
+
+function inNewYearSeason(now = new Date()) {
+  return newYearPhase(now) !== null;
+}
+
+module.exports = {
+  THEMES,
+  THEME_KEYS,
+  MUSIC_MOODS,
+  VISUAL_VARIANTS,
+  themeFor,
+  newYearPhase,
+  inNewYearSeason,
+};

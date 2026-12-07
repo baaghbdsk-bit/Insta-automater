@@ -318,6 +318,11 @@ const COMMANDS = {
     console.log(`  approved by mood: ${JSON.stringify(r.byMood)}`);
     console.log(`  used:     ${r.used} / ${r.total}`);
     console.log(`  pick:     ${r.selection} (one by one in file order, no duplicates until the pool runs out)`);
+    const s = r.seasonal;
+    console.log(
+      `  seasonal: ${s.theme} — ${s.lines} lines, ${JSON.stringify(s.byPhase)}, ` +
+        (s.phase ? `active phase ${s.phase}` : 'window closed (Dec 8 - Jan 3 IST)')
+    );
     console.log(`  problems: ${r.problems.length ? r.problems.join(' | ') : 'none'}`);
     if (r.held.length) {
       console.log('\nheld — promote in bank.json by setting status to "approved":');

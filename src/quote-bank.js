@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { paths } = require('./config');
 const store = require('./db');
-const { MUSIC_MOODS } = require('./themes');
+const { THEMES, MUSIC_MOODS, newYearPhase } = require('./themes');
 
 const BANK_FILE = path.join(paths.root, 'assets', 'quotes', 'bank.json');
 const USED_KIND = 'bank_quote';
@@ -68,14 +68,38 @@ function approved(mood) {
 }
 
 /**
- * Next approved line in file order for this mood, tracked in used_assets.
- * pickAsset returns the first never-used line, then the least recently used
- * once the pool has been exhausted - so nothing repeats until every line in
- * the mood has been published once.
- * `theme` is accepted for API compatibility but does not bias the pick.
+ * Eligible lines for a theme/mood at a point in time.
+ * Seasonal themes only ever see their own lines, filtered to the active phase;
+ * every other theme excludes seasonal lines so a December line cannot surface
+ * in July. `now` exists for tests.
  */
-function pick(theme, mood) {
-  const pool = approved(mood);
+function poolFor(theme, mood, now = new Date()) {
+  const all = approved(mood);
+  const def = THEMES[theme];
+  if (def && def.seasonal) {
+    // Never serve seasonal lines outside their window, even if a caller asks
+    // for the theme by name: the caller falls back to generated lines instead.
+    const phase = newYearPhase(now);
+    if (!phase) return [];
+    const themed = all.filter((e) => e.theme === theme);
+    const phased = themed.filter((e) => e.phase === phase);
+    const kind = seqKind(mood);
+    const fresh = phased.filter((e) => !store.isAssetUsed(kind, e.id));
+    // If a phase runs dry before its dates end, widen to the whole theme
+    // rather than repeating a line or going silent.
+    return fresh.length ? phased : themed;
+  }
+  return all.filter((e) => !(THEMES[e.theme] && THEMES[e.theme].seasonal));
+}
+
+/**
+ * Next approved line for this theme/mood, tracked in used_assets.
+ * pickAsset returns the first never-used line, then the least recently used
+ * once the pool has been exhausted - so nothing repeats until every eligible
+ * line has been published once.
+ */
+function pick(theme, mood, now = new Date()) {
+  const pool = poolFor(theme, mood, now);
   if (!pool.length) return null;
   const id = store.pickAsset(seqKind(mood), pool.map((e) => e.id));
   return pool.find((e) => e.id === id) || null;
@@ -91,6 +115,9 @@ function report() {
   const usage = new Map(store.assetUsage(USED_KIND).map((r) => [r.key, r.used_at]));
   const byStatus = {};
   const byMood = {};
+  const seasonal = all.filter((e) => THEMES[e.theme] && THEMES[e.theme].seasonal);
+  const byPhase = {};
+  for (const e of seasonal) byPhase[e.phase || 'none'] = (byPhase[e.phase || 'none'] || 0) + 1;
   for (const e of all) {
     byStatus[e.status] = (byStatus[e.status] || 0) + 1;
     if (e.status === 'approved') byMood[e.mood] = (byMood[e.mood] || 0) + 1;
@@ -102,6 +129,12 @@ function report() {
     used: all.filter((e) => usage.has(e.id)).length,
     selection: 'sequential',
     problems: problems(),
+    seasonal: {
+      theme: 'new_year',
+      lines: seasonal.length,
+      phase: newYearPhase(),
+      byPhase,
+    },
     held: all
       .filter((e) => e.status === 'held')
       .map((e) => {
@@ -111,4 +144,4 @@ function report() {
   };
 }
 
-module.exports = { load, problems, approved, pick, markUsed, report, BANK_FILE };
+module.exports = { load, problems, approved, poolFor, pick, markUsed, report, BANK_FILE };

@@ -2,12 +2,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const bank = require('../src/quote-bank');
-const { MUSIC_MOODS } = require('../src/themes');
+const { MUSIC_MOODS, newYearPhase } = require('../src/themes');
 
-test('bank loads 1208 unique lines with no validation problems', () => {
+test('bank loads 1259 unique lines with no validation problems', () => {
   const raw = bank.load();
-  assert.equal(raw.lines.length, 1208);
-  assert.equal(new Set(raw.lines.map((l) => l.id)).size, 1208);
+  assert.equal(raw.lines.length, 1259);
+  assert.equal(new Set(raw.lines.map((l) => l.id)).size, 1259);
   assert.deepEqual(bank.problems(), []);
 });
 
@@ -69,11 +69,49 @@ test('sequential pick holds the next line until it is marked used', () => {
 
 test('report exposes counts, mood coverage and validation', () => {
   const r = bank.report();
-  assert.equal(r.total, 1208);
-  assert.equal(r.byStatus.approved, 760);
+  assert.equal(r.total, 1259);
+  assert.equal(r.byStatus.approved, 811);
   assert.equal(r.byStatus.held, 448);
   assert.equal(Object.keys(r.byMood).length, 3);
   assert.equal(r.selection, 'sequential');
   assert.deepEqual(r.problems, []);
   assert.equal(r.held.length, 448);
+});
+
+test('new year lines are seasonal, phased and never enter the general rotation', () => {
+  const all = bank.load().lines;
+  const seasonal = all.filter((l) => l.theme === 'new_year');
+  assert.equal(seasonal.length, 51);
+  assert.ok(seasonal.every((l) => l.status === 'approved' && l.batch === 16));
+  assert.ok(seasonal.every((l) => ['build', 'unspoken', 'new_year'].includes(l.phase)));
+
+  // Outside the window the general pool must not contain a single seasonal line.
+  const july = new Date('2027-07-04T12:00:00Z');
+  for (const mood of MUSIC_MOODS) {
+    const pool = bank.poolFor('motivation', mood, july);
+    assert.ok(pool.length > 0, `${mood}: empty pool`);
+    assert.ok(!pool.some((l) => l.theme === 'new_year'), `${mood}: seasonal line leaked outside the window`);
+  }
+  // ...and outside the window the seasonal theme itself has nothing to serve.
+  assert.deepEqual(bank.poolFor('new_year', 'growth', july), []);
+});
+
+test('new year picks follow the date phase', () => {
+  const cases = [
+    ['2026-12-08T06:00:00Z', 'build'],
+    ['2026-12-25T06:00:00Z', 'build'],
+    ['2026-12-26T06:00:00Z', 'unspoken'],
+    ['2026-12-30T06:00:00Z', 'unspoken'],
+    ['2026-12-31T06:00:00Z', 'new_year'],
+    ['2027-01-03T06:00:00Z', 'new_year'],
+  ];
+  for (const [iso, phase] of cases) {
+    assert.equal(newYearPhase(new Date(iso)), phase, iso);
+    const pick = bank.pick('new_year', 'growth', new Date(iso));
+    assert.ok(pick, `${iso}: no pick`);
+    assert.equal(pick.theme, 'new_year');
+    assert.equal(pick.phase, phase, `${iso}: picked the wrong phase`);
+  }
+  assert.equal(newYearPhase(new Date('2027-01-04T06:00:00Z')), null);
+  assert.equal(newYearPhase(new Date('2027-07-04T06:00:00Z')), null);
 });

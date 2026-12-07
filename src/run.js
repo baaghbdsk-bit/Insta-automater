@@ -25,7 +25,7 @@ const { publishVideo, normalise, firstLine, uploadMode } = require('./publish');
 const yt = require('./publish/youtube');
 const fb = require('./publish/facebook');
 const { validateVideo } = require('./video');
-const { THEMES, THEME_KEYS, VISUAL_VARIANTS } = require('./themes');
+const { THEMES, THEME_KEYS, VISUAL_VARIANTS, inNewYearSeason } = require('./themes');
 
 // ---------------------------------------------------------------- guards
 
@@ -44,14 +44,25 @@ function chooseTheme(explicit) {
   const baseline = medians.length ? medians[Math.floor(medians.length / 2)] : 0;
 
   const recent = store.recentPosts(10).map((p) => p.theme).filter(Boolean);
+  const seasonal = inNewYearSeason();
   let best = null;
 
   for (const theme of THEME_KEYS) {
+    // Seasonal themes stay out of rotation outside their window.
+    if (THEMES[theme].seasonal && !seasonal) continue;
+
     let weight = 1;
 
+    // Seasonal content should show up about once a day without monopolising
+    // the page. The selection is winner-take-all, so weight ratios are potent:
+    // 2.5x lands at roughly one New Year post per three, and the repetition
+    // penalty below still keeps it from running back to back.
+    if (THEMES[theme].seasonal) weight *= 2.5;
+
     // Nudge toward themes that historically reached further, without letting a
-    // single viral post permanently monopolise the page.
-    if (baseline > 0 && perf[theme]) {
+    // single viral post permanently monopolise the page. Seasonal themes are
+    // exempt: their weight stays calendar-driven, not reach-driven.
+    if (!THEMES[theme].seasonal && baseline > 0 && perf[theme]) {
       weight *= Math.max(0.45, Math.min(2.4, perf[theme].medianReach / baseline));
     }
     // Strong penalty for repetition of the last few themes.

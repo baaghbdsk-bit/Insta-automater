@@ -33,6 +33,7 @@ const THEME_FONT = {
   ambition: 'anton',
   motivation: 'anton',
   friendship: 'anton',
+  new_year: 'anton',
 };
 
 function forTheme(theme) {
