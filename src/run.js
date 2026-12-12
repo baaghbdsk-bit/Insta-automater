@@ -37,8 +37,9 @@ function chooseTheme(explicit) {
   if (explicit && THEMES[explicit]) return explicit;
 
   const perf = store.themePerformance();
+  const metricOf = (p) => (p ? (p.medianEngagement || p.medianReach || 0) : 0);
   const medians = Object.values(perf)
-    .map((p) => p.medianReach)
+    .map(metricOf)
     .filter((n) => n > 0)
     .sort((a, b) => a - b);
   const baseline = medians.length ? medians[Math.floor(medians.length / 2)] : 0;
@@ -59,11 +60,10 @@ function chooseTheme(explicit) {
     // penalty below still keeps it from running back to back.
     if (THEMES[theme].seasonal) weight *= 2.5;
 
-    // Nudge toward themes that historically reached further, without letting a
-    // single viral post permanently monopolise the page. Seasonal themes are
-    // exempt: their weight stays calendar-driven, not reach-driven.
+    // Nudge toward themes that historically drove higher reach + saves/shares,
+    // without letting a single viral post permanently monopolise the page.
     if (!THEMES[theme].seasonal && baseline > 0 && perf[theme]) {
-      weight *= Math.max(0.45, Math.min(2.4, perf[theme].medianReach / baseline));
+      weight *= Math.max(0.45, Math.min(2.4, metricOf(perf[theme]) / baseline));
     }
     // Strong penalty for repetition of the last few themes.
     const idx = recent.indexOf(theme);

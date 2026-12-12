@@ -332,7 +332,7 @@ function insightFor(mediaId) {
   return db.prepare('SELECT * FROM insights WHERE media_id = ?').get(mediaId) || null;
 }
 
-/** Reach per theme, used to weight future theme selection. */
+/** Reach + shares/saves per theme, used to weight future theme selection. */
 function themePerformance() {
   const rows = db
     .prepare(
@@ -343,16 +343,22 @@ function themePerformance() {
     .all();
   const byTheme = new Map();
   for (const r of rows) {
-    if (!byTheme.has(r.theme)) byTheme.set(r.theme, []);
-    byTheme.get(r.theme).push(r.reach);
+    if (!byTheme.has(r.theme)) byTheme.set(r.theme, { reaches: [], scores: [] });
+    const entry = byTheme.get(r.theme);
+    entry.reaches.push(r.reach);
+    entry.scores.push(r.reach + (r.saves || 0) * 8 + (r.shares || 0) * 12);
   }
+  const median = (arr) => {
+    const sorted = arr.slice().sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+  };
   const out = {};
-  for (const [theme, values] of byTheme) {
-    values.sort((a, b) => a - b);
-    const mid = Math.floor(values.length / 2);
+  for (const [theme, { reaches, scores }] of byTheme) {
     out[theme] = {
-      n: values.length,
-      medianReach: values.length % 2 ? values[mid] : Math.round((values[mid - 1] + values[mid]) / 2),
+      n: reaches.length,
+      medianReach: median(reaches),
+      medianEngagement: median(scores),
     };
   }
   return out;
