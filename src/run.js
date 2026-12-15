@@ -335,22 +335,24 @@ async function preflight({ dryRun }) {
 
 // ----------------------------------------------------------------- build
 
-async function buildPost({ theme, slot = '' }) {
+async function buildPost({ theme, slot = '', recordDb = true, outSuffix = '' }) {
   const picked = await lines.compose(theme);
   const meta = lines.themeMeta(picked.theme);
   const variant = chooseVariant();
   const duration = randomDuration();
 
-  log.step(`building: ${meta.theme} / ${variant} / ${duration}s`);
+  log.step(`building${outSuffix ? ` (${outSuffix})` : ''}: ${meta.theme} / ${variant} / ${duration}s`);
   log.info(`line (${picked.engine}): ${picked.line}`);
 
-  const postId = store.insertPost({
-    status: 'building',
-    theme: meta.theme,
-    variant,
-    title: picked.line,
-    scriptJson: { theme: meta.theme, mood: meta.mood, engine: picked.engine, slot },
-  });
+  const postId = recordDb
+    ? store.insertPost({
+        status: 'building',
+        theme: meta.theme,
+        variant,
+        title: picked.line,
+        scriptJson: { theme: meta.theme, mood: meta.mood, engine: picked.engine, slot },
+      })
+    : null;
 
   try {
     const photo = await library.ensurePhoto({
@@ -400,7 +402,8 @@ async function buildPost({ theme, slot = '' }) {
     }
 
     const stamp = new Date().toISOString().slice(0, 10);
-    const outPath = path.join(paths.output, `${stamp}-${meta.theme}-${postId}-${slug(picked.line, 24)}.mp4`);
+    const tagId = postId || `${Date.now()}${outSuffix ? `-${outSuffix}` : ''}`;
+    const outPath = path.join(paths.output, `${stamp}-${meta.theme}-${tagId}-${slug(picked.line, 24)}.mp4`);
 
     const render = await quotes.renderQuote({
       image: photo.path,
@@ -455,35 +458,37 @@ async function buildPost({ theme, slot = '' }) {
         ? cap.caption.slice(0, -credit.length).trim()
         : cap.caption;
 
-    store.updatePost(postId, {
-      status: 'built',
-      video_path: outPath,
-      caption_text: cap.caption,
-      bg_path: photo.path,
-      music_path: track,
-      script_json: JSON.stringify({
-        theme: meta.theme,
-        mood: meta.mood,
-        engine: picked.engine,
-        slot,
-        variant,
-        duration: render.total,
-        music: track,
-        musicStart: render.offset,
-        customMusic: customTrack,
-        nativeAudio: nativeAudio
-          ? {
-              audio_id: nativeAudio.audioId,
-              title: nativeAudio.title,
-              artist: nativeAudio.artist,
-              audio_type: nativeAudio.audioType,
-              query: nativeAudio.query,
-              trending: nativeAudio.trending,
-              energy: nativeAudio.energy,
-            }
-          : null,
-      }),
-    });
+    if (recordDb && postId) {
+      store.updatePost(postId, {
+        status: 'built',
+        video_path: outPath,
+        caption_text: cap.caption,
+        bg_path: photo.path,
+        music_path: track,
+        script_json: JSON.stringify({
+          theme: meta.theme,
+          mood: meta.mood,
+          engine: picked.engine,
+          slot,
+          variant,
+          duration: render.total,
+          music: track,
+          musicStart: render.offset,
+          customMusic: customTrack,
+          nativeAudio: nativeAudio
+            ? {
+                audio_id: nativeAudio.audioId,
+                title: nativeAudio.title,
+                artist: nativeAudio.artist,
+                audio_type: nativeAudio.audioType,
+                query: nativeAudio.query,
+                trending: nativeAudio.trending,
+                energy: nativeAudio.energy,
+              }
+            : null,
+        }),
+      });
+    }
 
     return {
       postId,
@@ -504,7 +509,9 @@ async function buildPost({ theme, slot = '' }) {
       bytes: check.info.bytes,
     };
   } catch (e) {
-    store.updatePost(postId, { status: 'failed', error: String(e.message).slice(0, 900) });
+    if (recordDb && postId) {
+      store.updatePost(postId, { status: 'failed', error: String(e.message).slice(0, 900) });
+    }
     throw e;
   }
 }
@@ -688,19 +695,37 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
     for (const acct of accounts) {
       const suffix = acct === 0 ? '' : `_${acct + 1}`;
       const creationCol = `creation_id${suffix}`;
+      let acctBuilt = built;
+      let isExtraRender = false;
+
+      if (acct > 0) {
+        try {
+          acctBuilt = await buildPost({
+            theme: chooseTheme(theme),
+            slot,
+            recordDb: false,
+            outSuffix: `acct${acct}`,
+          });
+          isExtraRender = true;
+        } catch (renderErr) {
+          log.warn(`account ${acct}: separate render failed (${String(renderErr.message || renderErr).slice(0, 120)}), falling back to primary video`);
+          acctBuilt = built;
+        }
+      }
+
       const extraPrompt = ACCOUNT_PROMPTS[acct] || '';
-      const acctCaption = extraPrompt && !built.caption.includes(extraPrompt)
-        ? `${extraPrompt}\n\n${built.caption}`
-        : built.caption;
+      const acctCaption = extraPrompt && !acctBuilt.caption.includes(extraPrompt)
+        ? `${extraPrompt}\n\n${acctBuilt.caption}`
+        : acctBuilt.caption;
 
       let published;
       try {
         published = await publishVideo({
           postId: built.postId,
-          videoPath: built.outPath,
+          videoPath: acctBuilt.outPath,
           caption: acctCaption,
           account: acct,
-          audioTrack: built.nativeAudio,
+          audioTrack: acctBuilt.nativeAudio,
           onContainer: (creationId) => store.updatePost(built.postId, { [creationCol]: creationId }),
         });
         results.push({ acct, ok: true, mediaId: published.mediaId, permalink: published.permalink, creationId: published.creationId });
@@ -717,6 +742,10 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
         results.push({ acct, ok: false, error: String(e.message || e).slice(0, 300) });
         allSuccess = false;
         log.warn(`account ${acct}: failed (${String(e.message || e).slice(0, 120)})`);
+      } finally {
+        if (isExtraRender && acctBuilt.outPath && acctBuilt.outPath !== built.outPath) {
+          try { fs.rmSync(acctBuilt.outPath, { force: true }); } catch {}
+        }
       }
     }
 
