@@ -58,7 +58,7 @@ function chooseTheme(explicit) {
     // the page. The selection is winner-take-all, so weight ratios are potent:
     // 2.5x lands at roughly one New Year post per three, and the repetition
     // penalty below still keeps it from running back to back.
-    if (THEMES[theme].seasonal) weight *= 2.5;
+    if (THEMES[theme].seasonal) weight *= 1.4;
 
     // Nudge toward themes that historically drove higher reach + saves/shares,
     // without letting a single viral post permanently monopolise the page.
@@ -91,8 +91,8 @@ function chooseVariant() {
 }
 
 function randomDuration() {
-  // Uniform 10–15s. Shorts need the loop, but a quote needs the time to land.
-  return Number((10 + Math.random() * 5).toFixed(1));
+  // 8.5–10.0s: tight enough for high completion/replays while giving viewers time to read.
+  return Number((8.5 + Math.random() * 1.5).toFixed(1));
 }
 
 // ---------------------------------------------------------------- reconcile

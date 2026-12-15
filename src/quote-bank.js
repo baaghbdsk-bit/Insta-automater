@@ -98,11 +98,26 @@ function poolFor(theme, mood, now = new Date()) {
  * once the pool has been exhausted - so nothing repeats until every eligible
  * line has been published once.
  */
+function _firstWord(text) {
+  const m = String(text || '').trim().toLowerCase().match(/^[a-z0-9']+/);
+  return m ? m[0] : '';
+}
+
 function pick(theme, mood, now = new Date()) {
   const pool = poolFor(theme, mood, now);
   if (!pool.length) return null;
-  const id = store.pickAsset(seqKind(mood), pool.map((e) => e.id));
-  return pool.find((e) => e.id === id) || null;
+  let candidates = pool;
+  if (pool.length > 1) {
+    const recentOpeners = new Set(
+      store.recentPosts(3).map((p) => _firstWord(p.title)).filter(Boolean)
+    );
+    if (recentOpeners.size) {
+      const varied = pool.filter((e) => !recentOpeners.has(_firstWord(e.line)));
+      if (varied.length) candidates = varied;
+    }
+  }
+  const id = store.pickAsset(seqKind(mood), candidates.map((e) => e.id));
+  return candidates.find((e) => e.id === id) || null;
 }
 
 function markUsed(entry) {
