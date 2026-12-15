@@ -46,16 +46,34 @@ async function accessToken() {
 
 function buildShortTitle(rawTitle) {
   const clean = String(rawTitle || '').replace(/\s+/g, ' ').trim();
-  if (!clean) return 'Daily Reminder #Shorts';
-  const sentenceMatch = clean.match(/^([^.!?]+[.!?])\s+/);
-  if (sentenceMatch && sentenceMatch[1].length >= 18 && sentenceMatch[1].length <= 68) {
-    return sentenceMatch[1];
+  const tags = '#shorts #quotes';
+  if (!clean) return `Daily Reminder ${tags}`;
+
+  // Prefer a complete opening sentence (16-55 chars)
+  const sentenceMatch = clean.match(/^([^.!?]+)[.!?](?:\s+|$)/);
+  if (sentenceMatch) {
+    const first = sentenceMatch[1].trim();
+    if (first.length >= 16 && first.length <= 55) {
+      return `${first} ${tags}`;
+    }
   }
-  if (clean.length <= 75) return clean;
-  const cut = clean.slice(0, 68);
+
+  // Next prefer a natural clause break (comma/semicolon/dash) so it never ends with "..."
+  const clauseMatch = clean.match(/^([^,;—–]{16,52})[,;—–]\s+/);
+  if (clauseMatch) {
+    return `${clauseMatch[1].trim()} ${tags}`;
+  }
+
+  // If the full quote fits cleanly with hashtags (<= 65 chars), use it whole
+  if (clean.length + tags.length + 1 <= 65) {
+    return `${clean.replace(/[.!?]+$/, '')} ${tags}`;
+  }
+
+  // Otherwise trim cleanly at a word boundary within 46 chars (no awkward mid-thought ellipsis)
+  const cut = clean.slice(0, 46);
   const lastSpace = cut.lastIndexOf(' ');
-  const trimmed = lastSpace >= 30 ? cut.slice(0, lastSpace) : cut;
-  return `${trimmed.replace(/[,;:\s]+$/, '')}...`;
+  const trimmed = (lastSpace >= 20 ? cut.slice(0, lastSpace) : cut).replace(/[,;:.!?\s]+$/, '');
+  return `${trimmed} ${tags}`;
 }
 
 /**
