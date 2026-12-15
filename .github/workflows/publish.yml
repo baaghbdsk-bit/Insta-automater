@@ -1,19 +1,17 @@
 name: reel-engine
 
-# Three slots per day, IST (UTC+5:30). Cron fires 10 minutes early because
-# GitHub schedule events can run late; rendering and publishing take a few more
-# minutes, so uploads land close to the intended time:
-#   04:20 UTC = 09:50 IST -> ~10:00 IST
-#   12:50 UTC = 18:20 IST -> ~18:30 IST
-#   15:20 UTC = 20:50 IST -> ~21:00 IST
+# Two evening slots per day, IST (UTC+5:30). Both in PM: ~5:00-6:00 PM and ~9:00-10:00 PM IST.
+# Cron fires ahead of the window because GitHub schedule events and 3-account
+# video rendering take extra minutes:
+#   11:30 UTC = 17:00 IST (5:00 PM) -> lands ~5:15-6:00 PM IST
+#   15:20 UTC = 20:50 IST (8:50 PM) -> lands ~9:00-10:00 PM IST
 # GitHub cron is best-effort (5-30 min delays are normal). The engine enforces
 # a minimum gap and a daily cap, so a late or duplicated trigger cannot double-post.
 on:
   schedule:
-    # Deliver at 10:00 / 18:30 / 21:00 IST; trigger 10 min ahead of each.
-    - cron: '20 4 * * *'   # 09:50 IST -> 10:00 IST
-    - cron: '50 12 * * *'  # 18:20 IST -> 18:30 IST
-    - cron: '20 15 * * *'  # 20:50 IST -> 21:00 IST
+    # Deliver at ~17:30 and ~21:15 IST (both PM).
+    - cron: '30 11 * * *'  # 17:00 IST (5:00 PM) -> ~5:15-6:00 PM IST
+    - cron: '20 15 * * *'  # 20:50 IST (8:50 PM) -> ~9:00-10:00 PM IST
   workflow_dispatch:
     inputs:
       dry_run:

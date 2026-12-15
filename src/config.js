@@ -39,9 +39,9 @@ const DEFAULTS = {
   },
   schedule: {
     timezone: 'Asia/Kolkata',
-    times: ['10:00', '18:30', '21:00'],
-    maxPerDay: 3,
-    minGapMinutes: 120,
+    times: ['17:30', '21:15'],
+    maxPerDay: 2,
+    minGapMinutes: 150,
   },
   instagram: { apiVersion: 'v27.0', uploadMode: 'direct' },
   crossPost: { threads: true, facebook: true },
