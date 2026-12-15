@@ -88,13 +88,14 @@ function buildAss({ text, watermark, total, W, H, variant = 'center', font = fon
     `Dialogue: 0,${assTime(0)},${assTime(total)},Rule,,0,0,0,,{\\an5\\pos(${W / 2},${ruleY})\\p1}m -44 -2 l 44 -2 44 2 -44 2{\\p0}`,
   ];
 
-  // Every line is fully opaque at t=0. Frame 1 is the Shorts thumbnail and the
-  // only thing a viewer sees before deciding to swipe; a staged fade turned it
-  // into a half-empty photo (and, at two lines, half the quote). The camera
-  // push already supplies motion.
+  // Every line is visible at t=0 so Frame 1 (Shorts thumbnail) is never half-empty.
+  // When there are 2+ lines, softly dim the punchline lines until ~2.0s and then
+  // bring them to full brightness so the eye naturally tracks through the reveal.
+  const splitIdx = lines.length >= 2 ? Math.ceil(lines.length / 2) : lines.length;
   for (let i = 0; i < lines.length; i++) {
     const y = topY + i * lineH;
-    const tags = `{\\an5\\pos(${W / 2},${y})}`;
+    const reveal = i >= splitIdx && total >= 4 ? '\\alpha&H48&\\t(1800,2300,\\alpha&H00&)' : '';
+    const tags = `{\\an5\\pos(${W / 2},${y})${reveal}}`;
     events.push(`Dialogue: 0,${assTime(0)},${assTime(total)},Quote,,0,0,0,,${tags}${esc(lines[i])}`);
   }
 

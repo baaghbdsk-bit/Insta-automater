@@ -44,6 +44,20 @@ async function accessToken() {
   return json.access_token;
 }
 
+function buildShortTitle(rawTitle) {
+  const clean = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return 'Daily Reminder #Shorts';
+  const sentenceMatch = clean.match(/^([^.!?]+[.!?])\s+/);
+  if (sentenceMatch && sentenceMatch[1].length >= 18 && sentenceMatch[1].length <= 68) {
+    return sentenceMatch[1];
+  }
+  if (clean.length <= 75) return clean;
+  const cut = clean.slice(0, 68);
+  const lastSpace = cut.lastIndexOf(' ');
+  const trimmed = lastSpace >= 30 ? cut.slice(0, lastSpace) : cut;
+  return `${trimmed.replace(/[,;:\s]+$/, '')}...`;
+}
+
 /**
  * Publish a video as a YouTube Short.
  * Returns { videoId, url } on success.
@@ -57,8 +71,16 @@ async function publishShort({ videoPath, title, description, tags = [] }) {
   const fileSize = stat.size;
 
   // Build metadata
-  const shortTitle = title.length > 100 ? title.slice(0, 97) + '...' : title;
-  const fullDescription = `${description}\n\n#Shorts`;
+  const shortTitle = buildShortTitle(title);
+  const fullQuote = String(title || '').replace(/\s+/g, ' ').trim();
+  const bodyParts = [];
+  if (fullQuote && !String(description || '').includes(fullQuote)) {
+    bodyParts.push(fullQuote);
+  }
+  if (description) bodyParts.push(String(description).trim());
+  bodyParts.push('Save this for when you need a reminder.');
+  bodyParts.push('#Shorts');
+  const fullDescription = bodyParts.join('\n\n');
   const metadata = {
     snippet: {
       title: shortTitle,
@@ -119,4 +141,4 @@ async function publishShort({ videoPath, title, description, tags = [] }) {
   return { videoId, url };
 }
 
-module.exports = { isConfigured, publishShort, accessToken };
+module.exports = { isConfigured, publishShort, accessToken, buildShortTitle };

@@ -679,16 +679,26 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
     let anySuccess = false;
     let allSuccess = true;
 
+    const ACCOUNT_PROMPTS = [
+      '',
+      'Save this for later.',
+      'Read that again.',
+    ];
+
     for (const acct of accounts) {
       const suffix = acct === 0 ? '' : `_${acct + 1}`;
       const creationCol = `creation_id${suffix}`;
+      const extraPrompt = ACCOUNT_PROMPTS[acct] || '';
+      const acctCaption = extraPrompt && !built.caption.includes(extraPrompt)
+        ? `${extraPrompt}\n\n${built.caption}`
+        : built.caption;
 
       let published;
       try {
         published = await publishVideo({
           postId: built.postId,
           videoPath: built.outPath,
-          caption: built.caption,
+          caption: acctCaption,
           account: acct,
           audioTrack: built.nativeAudio,
           onContainer: (creationId) => store.updatePost(built.postId, { [creationCol]: creationId }),
