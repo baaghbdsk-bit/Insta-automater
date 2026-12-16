@@ -56,24 +56,21 @@ jobs:
               return;
             }
 
-            // Check if the most recent completed run succeeded recently
-            const recentSuccess = runs.find(r =>
-              r.conclusion === 'success' &&
-              new Date(r.updated_at).getTime() > twoHoursAgo
-            );
-
-            if (recentSuccess) {
-              console.log(`Last run #${recentSuccess.id} succeeded at ${recentSuccess.updated_at}. No retry needed.`);
+            // Only retry if the most recent run actually failed/cancelled/timed out
+            // within the last 3 hours (never trigger extra runs on normal idle hours).
+            const lastRun = runs[0];
+            if (!lastRun) {
+              console.log('No previous runs found. Nothing to retry.');
               return;
             }
-
-            // Most recent run failed or was cancelled, or no recent success
-            const lastRun = runs[0];
-            if (lastRun) {
-              console.log(`Last run #${lastRun.id}: ${lastRun.conclusion} at ${lastRun.updated_at}.`);
-            } else {
-              console.log('No previous runs found.');
+            const threeHoursAgo = now - 3 * 60 * 60 * 1000;
+            const failed = ['failure', 'cancelled', 'timed_out'].includes(lastRun.conclusion);
+            const isRecent = new Date(lastRun.updated_at).getTime() > threeHoursAgo;
+            if (!failed || !isRecent) {
+              console.log(`Last run #${lastRun.id} (${lastRun.conclusion}) at ${lastRun.updated_at}. No retry needed.`);
+              return;
             }
+            console.log(`Last run #${lastRun.id} failed (${lastRun.conclusion}) at ${lastRun.updated_at}.`);
 
             // Trigger a retry
             console.log('Triggering a retry publish run...');
