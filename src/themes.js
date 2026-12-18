@@ -13,72 +13,72 @@ const THEMES = {
   heartbreak: {
     music: 'heartbreak',
     tone: 'loss of love, the ache of someone leaving, missing a person',
-    queries: ['rain window', 'sad', 'alone', 'night street', 'empty bench'],
+    queries: ['neon rain street', 'tokyo night reflection', 'car lights rain night', 'blue neon dark', 'wet city night'],
   },
   loneliness: {
     music: 'heartbreak',
     tone: 'being alone, silence, nights spent by yourself, feeling unseen',
-    queries: ['lonely', 'fog', 'empty bench', 'night silhouette', 'alone'],
+    queries: ['empty subway night', 'neon corridor dark', 'night city bokeh', 'rain window neon', 'dark alley lights'],
   },
   letting_go: {
     music: 'heartbreak',
     tone: 'moving on, accepting an ending, releasing what you cannot keep',
-    queries: ['sunset', 'ocean', 'open road', 'sea horizon', 'evening sky'],
+    queries: ['highway night lights', 'purple neon sky', 'city skyline dusk', 'bridge lights night', 'car window night'],
   },
   self_respect: {
     music: 'growth',
     tone: 'knowing your worth, walking away, refusing to be treated cheaply',
-    queries: ['portrait back', 'mirror', 'standing alone', 'confident woman'],
+    queries: ['neon silhouette dark', 'red light portrait', 'minimalist mirror dark', 'fashion night street', 'rim light silhouette'],
   },
   growth: {
     music: 'growth',
     tone: 'becoming better slowly, small daily gains, compounding effort',
-    queries: ['sunrise', 'mountain', 'staircase', 'forest path', 'plant growing'],
+    queries: ['modern architecture night', 'glass skyscraper lights', 'dark desk setup neon', 'geometric light shadow', 'urban neon glow'],
   },
   discipline: {
     music: 'growth',
     tone: 'doing it when nobody is watching, routine over mood, self control',
-    queries: ['running', 'gym', 'staircase', 'dark room window', 'road fog'],
+    queries: ['dark gym neon', 'night running city', 'minimalist concrete dark', 'late night laptop glow', 'boxing ring dark'],
   },
   ambition: {
     music: 'growth',
     tone: 'wanting more, hunger for a bigger life, the cost of a dream',
-    queries: ['city skyline', 'road ahead', 'climbing', 'desk night', 'night city'],
+    queries: ['cyberpunk skyline night', 'penthouse window city', 'sports car night neon', 'downtown lights aerial', 'tower night fog'],
   },
   confidence: {
     music: 'motivation',
     tone: 'quiet self belief, no need to prove anything, owning your presence',
-    queries: ['portrait silhouette', 'walking street', 'standing alone', 'man suit'],
+    queries: ['dramatic neon portrait', 'black suit night city', 'studio rim light', 'neon crosswalk night', 'shadow portrait dark'],
   },
   success: {
     music: 'motivation',
     tone: 'what winning actually costs, patience, the lonely part of the climb',
-    queries: ['summit', 'sunrise mountain', 'city lights', 'climbing'],
+    queries: ['city aerial night', 'luxury dark interior', 'futuristic skyscraper', 'rooftop neon night', 'gold light trails'],
   },
   motivation: {
     music: 'motivation',
     tone: 'pushing through, refusing to quit, starting again after failure',
-    queries: ['storm', 'cliff', 'ocean wave', 'thundercloud', 'desert road'],
+    queries: ['red neon dark', 'lightning city night', 'light trails highway', 'headlights night fog', 'neon wave abstract'],
   },
   life_lessons: {
     music: 'motivation',
     tone: 'hard truths learned late, hindsight, what experience teaches',
-    queries: ['old man', 'path forest', 'hands', 'candle', 'bench park'],
+    queries: ['streetlights fog night', 'minimalist architecture shadow', 'clock neon dark', 'rainy neon reflection', 'subway motion blur'],
   },
   reality: {
     music: 'motivation',
     tone: 'how people actually behave, money and respect, unromantic truths',
-    queries: ['crowd street', 'train window', 'city rain', 'mirror'],
+    queries: ['neon crowd blur', 'train window night', 'city rain headlights', 'mirror neon reflection', 'dark urban street'],
   },
   friendship: {
     music: 'growth',
     tone: 'who stays, who leaves, loyalty between friends',
-    queries: ['friends sunset', 'two people silhouette', 'beach friends', 'walking together'],
+    queries: ['friends night neon', 'two silhouettes city', 'rooftop lights friends', 'night street walking', 'coffee shop night'],
   },
   emotional_intelligence: {
     music: 'growth',
     tone: 'reading people, staying calm, choosing your battles, empathy',
-    queries: ['calm water', 'person thinking', 'zen', 'hands heart', 'quiet room'],
+    queries: ['abstract neon dark', 'calm water reflection night', 'minimalist dark room', 'cyan light gradient', 'soft bokeh night'],
   },
   // Seasonal: only enters rotation inside the New Year window below, so these
   // lines never leak into July. Phase-aware selection keeps the arc: year-end
@@ -87,7 +87,7 @@ const THEMES = {
     music: 'growth',
     seasonal: true,
     tone: 'the year ending, the lies of January, time passing, starting again without ceremony',
-    queries: ['fireworks', 'midnight clock', 'city lights night', 'winter street', 'calendar'],
+    queries: ['neon fireworks night', 'midnight city skyline', 'sparkler dark bokeh', 'winter neon street', 'confetti dark lights'],
   },
 };
 

@@ -63,9 +63,10 @@ function variantCenterY(variant, H) {
 }
 
 const MOOD_GRADES = {
-  heartbreak: 'eq=contrast=1.10:saturation=0.78:brightness=-0.05:gamma=0.96,colorbalance=bs=0.06:bm=0.02:rs=-0.03',
-  growth: 'eq=contrast=1.10:saturation=0.92:brightness=-0.03:gamma=0.98,colorbalance=rs=0.02:gs=0.01:bh=0.02',
-  motivation: 'eq=contrast=1.12:saturation=0.95:brightness=-0.03:gamma=0.97,colorbalance=rs=0.04:gs=0.02:bs=-0.03:rh=0.03',
+  // Modern high-contrast neon-accented grades: deep blacks + punchy saturation.
+  heartbreak: 'eq=contrast=1.24:saturation=1.28:brightness=-0.06:gamma=0.93,colorbalance=rs=-0.04:bs=0.10:bm=0.06:rm=0.03:bh=0.08',
+  growth: 'eq=contrast=1.22:saturation=1.26:brightness=-0.04:gamma=0.95,colorbalance=gs=0.03:bs=0.07:bm=0.03:rh=0.04:bh=0.05',
+  motivation: 'eq=contrast=1.26:saturation=1.34:brightness=-0.05:gamma=0.94,colorbalance=rs=0.06:bs=0.05:rh=0.08:gh=-0.01:bh=0.04',
 };
 
 function gradeForMood(mood) {

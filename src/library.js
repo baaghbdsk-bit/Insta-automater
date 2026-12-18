@@ -221,7 +221,7 @@ class GeminiImageProvider {
   static async search(query, { mood } = {}) {
     if (!this.enabled) return [];
     const model = String(env.GEMINI_IMAGE_MODEL).trim();
-    const prompt = `Vertical 9:16 cinematic photograph for an Instagram quote reel about ${mood}. Subject: ${query}. Moody natural light, shallow depth of field, dark negative space in the upper third for text, muted film colours, no people looking at camera, no text, no watermark, no logos.`;
+    const prompt = `Vertical 9:16 modern high-contrast photograph for an Instagram quote reel about ${mood}. Subject: ${query}. Deep dark obsidian shadows with vivid neon cyan, magenta, or amber accent lighting, wet urban reflections, crisp shallow depth of field, clean dark negative space for white text, contemporary editorial 2026 aesthetic, no people looking at camera, no text, no watermark, no logos.`;
 
     const url = `${geminiNativeBase()}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(llm.apiKey)}`;
     let res;
@@ -478,32 +478,32 @@ async function fetchMusic({ force = false } = {}) {
 
 const PEXELS_QUERIES = {
   heartbreak: [
-    'sad man rain window',
-    'alone night city lights',
-    'couple silhouette sunset',
-    'woman looking away window',
-    'rainy street night',
+    'neon rain street night reflection',
+    'cyberpunk city night bokeh',
+    'car tail lights rain night',
+    'blue neon dark corridor',
+    'tokyo alley night neon',
   ],
   growth: [
-    'man running sunrise',
-    'gym workout dark mood',
-    'hiker mountain top',
-    'working late night laptop',
-    'empty road morning fog',
+    'dark minimalist desk neon light',
+    'modern brutalist architecture night',
+    'neon gym dark moody',
+    'night city skyline electric blue',
+    'subway tunnel dramatic light',
   ],
   motivation: [
-    'man silhouette mountain',
-    'boxer training dark',
-    'stormy sea waves',
-    'sunrise desert road',
-    'man standing cliff edge',
+    'red neon portrait silhouette dark',
+    'sports car headlights night fog',
+    'cyberpunk skyscraper night lights',
+    'dark studio rim lighting neon',
+    'highway light trails night city',
   ],
 };
 
 const OPENVERSE_QUERIES = {
-  heartbreak: ['rain window', 'sad', 'alone', 'night street', 'empty bench', 'sunset silhouette', 'fog', 'lonely'],
-  growth: ['sunrise', 'running', 'mountain', 'road fog', 'desk night', 'staircase', 'city morning', 'forest path'],
-  motivation: ['silhouette', 'storm', 'cliff', 'boxing', 'ocean wave', 'desert road', 'thundercloud', 'mountain top'],
+  heartbreak: ['neon rain', 'cyberpunk night', 'tokyo night', 'wet street lights', 'blue neon', 'night bokeh', 'rain reflection', 'neon sign'],
+  growth: ['modern architecture night', 'city skyline night', 'minimalist dark', 'neon corridor', 'subway night', 'glass tower night', 'urban night', 'desk setup dark'],
+  motivation: ['neon portrait', 'light trails night', 'skyscraper night', 'red neon', 'city lights', 'futuristic building', 'night highway', 'dramatic shadow'],
 };
 
 async function fetchPhotosOpenverse({ mood, perQuery = 20 } = {}) {
