@@ -104,25 +104,39 @@ function buildAss({ text, watermark, total, W, H, variant = 'center', font = fon
     `Dialogue: 0,${assTime(0)},${assTime(total)},Rule,,0,0,0,,{\\an5\\pos(${W / 2},${ruleY})\\p1}m -44 -2 l 44 -2 44 2 -44 2{\\p0}`,
   ];
 
-  // Subtle 2.4s opening hook eyebrow above the quote to stop the scroll on frame 1.
+  // Instant Frame-1 opening hook eyebrow above the quote (100% opaque at t=0).
   const hookText = openingHook === '' ? '' : String(openingHook || pickOpeningHook(text)).trim();
   if (hookText && total >= 3) {
     const hookY = Math.max(265, Math.round(topY - lineH * 0.92));
-    const hookEnd = Math.min(total, 2.4);
+    const hookEnd = Math.min(total, 2.8);
     events.push(
-      `Dialogue: 1,${assTime(0)},${assTime(hookEnd)},Hook,,0,0,0,,{\\an5\\pos(${W / 2},${hookY})\\fad(0,450)}${esc(hookText)}`
+      `Dialogue: 1,${assTime(0)},${assTime(hookEnd)},Hook,,0,0,0,,{\\an5\\pos(${W / 2},${hookY})\\fad(0,350)}${esc(hookText)}`
     );
   }
 
-  // Every line is visible at t=0 so Frame 1 (Shorts thumbnail) is never half-empty.
-  // When there are 2+ lines, softly dim the punchline lines until ~2.0s and then
-  // bring them to full brightness so the eye naturally tracks through the reveal.
-  const splitIdx = lines.length >= 2 ? Math.ceil(lines.length / 2) : lines.length;
+  // Word-by-word reading reveal: words start softly dimmed (~28% opacity) so
+  // Frame 1 stays legible behind the instant hook, then snap to 100% bright white
+  // one word at a time (180ms/word, finishing in ~3-4s).
+  let wordIdx = 0;
+  const startMs = 200;
+  const stepMs = 180;
+  const fadeMs = 130;
   for (let i = 0; i < lines.length; i++) {
     const y = topY + i * lineH;
-    const reveal = i >= splitIdx && total >= 4 ? '\\alpha&H48&\\t(1800,2300,\\alpha&H00&)' : '';
-    const tags = `{\\an5\\pos(${W / 2},${y})${reveal}}`;
-    events.push(`Dialogue: 0,${assTime(0)},${assTime(total)},Quote,,0,0,0,,${tags}${esc(lines[i])}`);
+    const words = lines[i].split(/\s+/).filter(Boolean);
+    if (total >= 3 && words.length > 0) {
+      const animated = words
+        .map((w) => {
+          const t0 = startMs + wordIdx * stepMs;
+          const t1 = t0 + fadeMs;
+          wordIdx++;
+          return `{\\alpha&HB8&\\t(${t0},${t1},\\alpha&H00&)}${esc(w)}`;
+        })
+        .join(' ');
+      events.push(`Dialogue: 0,${assTime(0)},${assTime(total)},Quote,,0,0,0,,{\\an5\\pos(${W / 2},${y})}${animated}`);
+    } else {
+      events.push(`Dialogue: 0,${assTime(0)},${assTime(total)},Quote,,0,0,0,,{\\an5\\pos(${W / 2},${y})}${esc(lines[i])}`);
+    }
   }
 
   if (author) {
