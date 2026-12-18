@@ -872,6 +872,20 @@ async function compose(theme, { allowGenerate = true } = {}) {
 
   // Curated lines are the default. Set LINE_SOURCE=llm to restore generation.
   if (String(env.LINE_SOURCE || 'bank') !== 'llm') {
+    if (quoteBank.shouldUseHinglish()) {
+      const hg = quoteBank.pickHinglish(meta.mood);
+      if (hg) {
+        quoteBank.markUsedHinglish(hg);
+        return {
+          theme: hg.theme || meta.theme,
+          mood: hg.mood || meta.mood,
+          line: hg.line,
+          author: hg.author || null,
+          engine: 'bank-hinglish',
+          bankId: hg.id,
+        };
+      }
+    }
     const curated = quoteBank.pick(meta.theme, meta.mood);
     if (curated) {
       quoteBank.markUsed(curated);

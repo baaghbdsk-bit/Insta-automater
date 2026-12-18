@@ -115,3 +115,18 @@ test('new year picks follow the date phase', () => {
   assert.equal(newYearPhase(new Date('2027-01-04T06:00:00Z')), null);
   assert.equal(newYearPhase(new Date('2027-07-04T06:00:00Z')), null);
 });
+
+test('hinglish bank loads 24 unique approved lines and alternates 50/50 by IST slot', () => {
+  const hg = bank.loadHinglish().lines;
+  assert.equal(hg.length, 24);
+  assert.equal(new Set(hg.map((l) => l.id)).size, 24);
+  assert.ok(hg.every((l) => l.status === 'approved' && MUSIC_MOODS.includes(l.mood)));
+  assert.ok(hg.every((l) => l.line.length >= 18 && l.line.length <= 220));
+
+  // 12:00 UTC = 17:30 IST -> English; 15:45 UTC = 21:15 IST -> Hinglish
+  assert.equal(bank.shouldUseHinglish(new Date('2026-12-20T12:00:00Z')), false);
+  assert.equal(bank.shouldUseHinglish(new Date('2026-12-20T15:45:00Z')), true);
+
+  const picked = bank.pickHinglish('heartbreak');
+  assert.ok(picked && picked.mood === 'heartbreak');
+});

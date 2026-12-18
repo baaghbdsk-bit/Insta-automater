@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "language": "hinglish",
+  "lines": [
+    {
+      "id": "hg-hb-001",
+      "line": "Log kehte hain waqt sab bhula deta hai. Sach ye hai ki waqt bas aadat daal deta hai, unke bina jeene ki.",
+      "mood": "heartbreak",
+      "theme": "heartbreak",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-002",
+      "line": "Maine unhe jaane diya isliye nahi ki farak nahi padta. Bas ab self-respect se zyada kisi ko chase nahi karna.",
+      "mood": "heartbreak",
+      "theme": "letting_go",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-003",
+      "line": "Sabse bura woh nahi jo chala gaya. Sabse bura woh hai jo saamne rehkar bhi paraya ho gaya.",
+      "mood": "heartbreak",
+      "theme": "heartbreak",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-004",
+      "line": "Unke reply ka intezaar karte-karte itna akele pad gaye, ki ab khud se bhi baat karne ka mann nahi karta.",
+      "mood": "heartbreak",
+      "theme": "loneliness",
+      "structure": "observation",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-005",
+      "line": "Jo log sirf tumhari khushi mein saath hote hain, unhe dost mat bolo. Woh bas mehmaan hain, waqt ke.",
+      "mood": "heartbreak",
+      "theme": "loneliness",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-006",
+      "line": "Humne unhe woh jagah di jahan koi aur nahi tha. Aur unhone humein wahan rakha jahan unki marzi thi.",
+      "mood": "heartbreak",
+      "theme": "heartbreak",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-007",
+      "line": "Sabse mushkil alvida woh nahi hota jo bola jaata hai. Sabse mushkil woh hota hai jab dono chup rehkar alag ho jaate hain.",
+      "mood": "heartbreak",
+      "theme": "letting_go",
+      "structure": "observation",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-008",
+      "line": "Ek time ke baad gussa nahi aata. Bas samajh aa jaata hai ki galat logon se sahi umeed lagana meri hi galti thi.",
+      "mood": "heartbreak",
+      "theme": "letting_go",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-001",
+      "line": "Logo ko lagta hai tum badal gaye ho. Sach sirf itna hai ki tumne tolerate karna band kar diya.",
+      "mood": "growth",
+      "theme": "self_respect",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-002",
+      "line": "Raat ko 2 baje motivation sabko milta hai. Farak sirf woh daalte hain jo subah bina mood ke bhi kaam karte hain.",
+      "mood": "growth",
+      "theme": "discipline",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-003",
+      "line": "Comfort zone sabse mehenga shauk hai. Woh tere sapne nahi todta, bas dheere-dheere unka time khatam kar deta hai.",
+      "mood": "growth",
+      "theme": "discipline",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-004",
+      "line": "Ek din sab theek nahi hoga. Par agar tu roz thoda better banta raha, ek din sab manage zaroor hone lagega.",
+      "mood": "growth",
+      "theme": "growth",
+      "structure": "observation",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-005",
+      "line": "Sabko apni side ki kahani sunane ki zaroorat nahi hoti. Jinko samajhna tha, woh pehle hi samajh jaate.",
+      "mood": "growth",
+      "theme": "self_respect",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-006",
+      "line": "Apne plans kisi ko mat batao. Jab tak kaam khatam na ho, khamoshi sabse bada power move hai.",
+      "mood": "growth",
+      "theme": "ambition",
+      "structure": "minimal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-007",
+      "line": "Log tumhare struggles nahi dekhte. Woh bas tumhara sudden change dekhte hain aur use luck bol dete hain.",
+      "mood": "growth",
+      "theme": "ambition",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-008",
+      "line": "Shanti kisi insaan se nahi milti. Shanti us din milti hai jab tum overthinking ko answer dena band kar do.",
+      "mood": "growth",
+      "theme": "emotional_intelligence",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-001",
+      "line": "Aaj jo silent mehnat tu akela kar raha hai, kal usi ke results pe wahi log taaliyan bajayenge jo aaj has rahe hain.",
+      "mood": "motivation",
+      "theme": "success",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-002",
+      "line": "Jab tak kaam ke ho, log zaroorat ko dosti ka naam dete hain. Asli chehre tab dikhte hain jab mana kar do.",
+      "mood": "motivation",
+      "theme": "reality",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-003",
+      "line": "Bheed mein chalna aasaan hota hai. Par apna rasta banana tabhi shuru hota hai jab akele chalne ka dar khatam ho.",
+      "mood": "motivation",
+      "theme": "confidence",
+      "structure": "observation",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-004",
+      "line": "Paisa izzat nahi khareed sakta, par bina paise ke aaj kal apno ke beech bhi awaaz choti ho jaati hai.",
+      "mood": "motivation",
+      "theme": "reality",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-005",
+      "line": "Rukna allowed hai, thakna normal hai. Bas itna yaad rakh, jis cheez ke liye start kiya tha woh abhi baki hai.",
+      "mood": "motivation",
+      "theme": "motivation",
+      "structure": "minimal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-006",
+      "line": "Sahi waqt kabhi chal kar nahi aata. Sahi waqt wohi hai jab tu bahaane chhod kar pehla step le leta hai.",
+      "mood": "motivation",
+      "theme": "motivation",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-007",
+      "line": "Har kisi se accha bankar jeena impossible hai. Bas itna kaabil ban jao ki koi galat behave karne se pehle soche.",
+      "mood": "motivation",
+      "theme": "confidence",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-008",
+      "line": "Galtiyan sabse hoti hain, fark sirf itna hai ki kuch log rona chunte hain aur kuch log apna level badhana.",
+      "mood": "motivation",
+      "theme": "life_lessons",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    }
+  ]
+}

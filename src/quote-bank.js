@@ -19,8 +19,10 @@ const store = require('./db');
 const { THEMES, MUSIC_MOODS, newYearPhase } = require('./themes');
 
 const BANK_FILE = path.join(paths.root, 'assets', 'quotes', 'bank.json');
+const HINGLISH_FILE = path.join(paths.root, 'assets', 'quotes', 'hinglish.json');
 const USED_KIND = 'bank_quote';
 const seqKind = (mood) => `bank_seq_${mood}`;
+const hgSeqKind = (mood) => `bank_seq_hg_${mood}`;
 const STRUCTURES = new Set(['reversal', 'observation', 'insight', 'visual', 'minimal']);
 const STATUSES = new Set(['approved', 'held', 'retired']);
 
@@ -159,4 +161,59 @@ function report() {
   };
 }
 
-module.exports = { load, problems, approved, poolFor, pick, markUsed, report, BANK_FILE };
+function loadHinglish() {
+  if (!fs.existsSync(HINGLISH_FILE)) return { lines: [] };
+  const raw = JSON.parse(fs.readFileSync(HINGLISH_FILE, 'utf8'));
+  return raw && Array.isArray(raw.lines) ? raw : { lines: [] };
+}
+
+/**
+ * 50/50 English/Hinglish slot selector (IST):
+ * - HINGLISH_MODE=off  -> always English
+ * - HINGLISH_MODE=only -> always Hinglish
+ * - default (auto)     -> ~17:30 IST = English, ~21:15 IST (19:00-05:59 IST) = Hinglish
+ */
+function shouldUseHinglish(now = new Date()) {
+  const mode = String(process.env.HINGLISH_MODE || 'auto').trim().toLowerCase();
+  if (mode === 'off' || mode === 'false' || mode === '0') return false;
+  if (mode === 'only' || mode === 'hinglish') return true;
+  const istHour = Number(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      hour12: false,
+    }).format(now)
+  );
+  return istHour >= 19 || istHour < 6;
+}
+
+function pickHinglish(mood) {
+  const all = loadHinglish().lines.filter((e) => e.status === 'approved');
+  if (!all.length) return null;
+  const matched = all.filter((e) => e.mood === mood);
+  const pool = matched.length ? matched : all;
+  const kind = hgSeqKind(matched.length ? mood : 'all');
+  const id = store.pickAsset(kind, pool.map((e) => e.id));
+  return pool.find((e) => e.id === id) || null;
+}
+
+function markUsedHinglish(entry) {
+  store.markAsset(USED_KIND, entry.id);
+  store.markAsset(hgSeqKind(entry.mood), entry.id);
+}
+
+module.exports = {
+  load,
+  loadHinglish,
+  shouldUseHinglish,
+  pickHinglish,
+  markUsedHinglish,
+  problems,
+  approved,
+  poolFor,
+  pick,
+  markUsed,
+  report,
+  BANK_FILE,
+  HINGLISH_FILE,
+};
