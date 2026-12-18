@@ -73,7 +73,31 @@ function gradeForMood(mood) {
   return MOOD_GRADES[mood] || MOOD_GRADES.motivation;
 }
 
-function buildAss({ text, watermark, total, W, H, variant = 'center', font = fonts.FONTS.anton, attribution = '' }) {
+const OPENING_HOOKS_EN = [
+  'READ THIS TWICE',
+  'HARD TRUTH',
+  'WAIT FOR THE END',
+  'LET THAT SINK IN',
+  'MOST PEOPLE MISS THIS',
+];
+const OPENING_HOOKS_HG = [
+  'DHYAN SE PADHNA',
+  'EK BAAR AUR PADHO',
+  'SACH SUNO',
+  'LAST LINE TAK RUKO',
+  'DIL PE LAGEGA',
+];
+const HINGLISH_HOOK_RE = /\b(hain|nahi|karna|lagta|zyada|woh|tumhare|apni|apna|waqt|baad|sahi|galat|dost|zindagi|samajh|khamoshi|matlab|kabhi|sirf|bina|tera|teri|mere|mera|kisi|logon|jaata|jaate|hota|hoti|raat|subah|aaj|kal|mehnat)\b/i;
+
+function pickOpeningHook(text) {
+  const src = String(text || '');
+  const pool = HINGLISH_HOOK_RE.test(src) ? OPENING_HOOKS_HG : OPENING_HOOKS_EN;
+  let hash = 0;
+  for (let i = 0; i < src.length; i++) hash = (hash * 31 + src.charCodeAt(i)) >>> 0;
+  return pool[hash % pool.length];
+}
+
+function buildAss({ text, watermark, total, W, H, variant = 'center', font = fonts.FONTS.anton, attribution = '', openingHook = null }) {
   const accent = assColor(config.video.accent);
   const { size, lines } = layout(text, W, font);
   const lineH = Math.round(size * 1.24);
@@ -88,6 +112,16 @@ function buildAss({ text, watermark, total, W, H, variant = 'center', font = fon
   const events = [
     `Dialogue: 0,${assTime(0)},${assTime(total)},Rule,,0,0,0,,{\\an5\\pos(${W / 2},${ruleY})\\p1}m -44 -2 l 44 -2 44 2 -44 2{\\p0}`,
   ];
+
+  // Subtle 2.4s opening hook eyebrow above the quote to stop the scroll on frame 1.
+  const hookText = openingHook === '' ? '' : String(openingHook || pickOpeningHook(text)).trim();
+  if (hookText && total >= 3) {
+    const hookY = Math.max(265, Math.round(topY - lineH * 0.92));
+    const hookEnd = Math.min(total, 2.4);
+    events.push(
+      `Dialogue: 1,${assTime(0)},${assTime(hookEnd)},Hook,,0,0,0,,{\\an5\\pos(${W / 2},${hookY})\\fad(0,450)}${esc(hookText)}`
+    );
+  }
 
   // Every line is visible at t=0 so Frame 1 (Shorts thumbnail) is never half-empty.
   // When there are 2+ lines, softly dim the punchline lines until ~2.0s and then
@@ -131,6 +165,7 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Quote,${font.name},${size},&H00FFFFFF,&H000000FF,&H00000000,&H80000000,${font.bold},0,0,0,100,100,1.5,0,1,2.5,6,5,${MARGIN_X},${MARGIN_X},0,1
 Style: Rule,Arial,10,${accent},&H000000FF,&H00000000,&H60000000,0,0,0,0,100,100,0,0,1,0,2,5,0,0,0,1
 Style: Mark,Anton,38,${accent},&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,8,0,1,3,2,8,40,40,150,1
+Style: Hook,Anton,32,${accent},&H000000FF,&H00000000,&H90000000,0,0,0,0,100,100,5,0,1,2.5,3,5,40,40,0,1
 ${author ? `Style: Author,${font.name},${authorSize},${accent},&H000000FF,&H00000000,&H9B000000,0,1,0,0,100,100,2,0,1,3,6,5,${MARGIN_X},${MARGIN_X},0,1\n` : ''}
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
