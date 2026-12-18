@@ -48,6 +48,12 @@ const PICKS = {
     ['1083563887210703', 'Immortals', 'Fall Out Boy'],
     ['357257645873841', 'Centuries', 'Fall Out Boy'],
     ['1121130739701924', 'Fight Song', 'Rachel Platten'],
+    // Phonk / Brazilian Funk (Slowed + Reverb) — verified via IG Audio API
+    ['444314651355497', 'Funk of Suffering (Slowed+Reverb)', 'SXID'],
+    ['669243099006636', 'Montagem Supersonic (Ultra Slowed)', 'Brazilian Funk Edit'],
+    ['751508697807147', 'Montagem Sonhar (Slowed)', 'Brazilian Funk Edit'],
+    ['725892006998345', 'MONTAGEM Tomada (Slowed)', 'Brazilian Funk Edit'],
+    ['720573167620404', 'Montagem Bailo (Slowed)', 'Brazilian Funk Edit'],
   ],
   motivation: [
     ['1375412437508033', 'Till I Collapse', 'Eminem ft. Nate Dogg'],
@@ -56,6 +62,12 @@ const PICKS = {
     ['575857182007015', "Can't Hold Us", 'Macklemore & Ryan Lewis'],
     ['1703405753590384', 'Victory', 'Puff Daddy & Notorious B.I.G.'],
     ['532453552918451', 'HUMBLE', 'Kendrick Lamar'],
+    // Phonk / Heavy Beats (Slowed + Reverb) — verified via IG Audio API
+    ['1843174599791964', 'Metamorphosis (Slowed + Reverb)', 'INTERWORLD Edit'],
+    ['843317691537920', 'Murder In My Mind (Asphalt Remix)', 'Kordhell'],
+    ['924769522835847', 'Memphis Doom', 'Kordhell'],
+    ['1101878734438365', 'Killers From The Northside', 'Kordhell'],
+    ['797483082849900', 'GOAT (Brazilian Phonk Slowed)', 'Phonk Edit'],
   ],
 };
 
@@ -76,6 +88,14 @@ const PREFERRED = new Set([
   '354553290259617', // Unstoppable — Sia
   '919638282881821', // POWER — Kanye West
   '36327110373600135', // High Hopes — Panic! At The Disco
+  '1843174599791964', // Metamorphosis (Slowed + Reverb) — INTERWORLD Edit
+  '843317691537920', // Murder In My Mind (Asphalt Remix) — Kordhell
+  '924769522835847', // Memphis Doom — Kordhell
+  '1101878734438365', // Killers From The Northside — Kordhell
+  '797483082849900', // GOAT (Brazilian Phonk Slowed)
+  '444314651355497', // Funk of Suffering (Slowed+Reverb) — SXID
+  '669243099006636', // Montagem Supersonic (Ultra Slowed)
+  '751508697807147', // Montagem Sonhar (Slowed)
 ]);
 
 function list(mood) {
