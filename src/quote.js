@@ -73,28 +73,19 @@ function gradeForMood(mood) {
   return MOOD_GRADES[mood] || MOOD_GRADES.motivation;
 }
 
-const OPENING_HOOKS_EN = [
+const OPENING_HOOKS = [
   'READ THIS TWICE',
   'HARD TRUTH',
   'WAIT FOR THE END',
   'LET THAT SINK IN',
   'MOST PEOPLE MISS THIS',
 ];
-const OPENING_HOOKS_HG = [
-  'DHYAN SE PADHNA',
-  'EK BAAR AUR PADHO',
-  'SACH SUNO',
-  'LAST LINE TAK RUKO',
-  'DIL PE LAGEGA',
-];
-const HINGLISH_HOOK_RE = /\b(hain|nahi|karna|lagta|zyada|woh|tumhare|apni|apna|waqt|baad|sahi|galat|dost|zindagi|samajh|khamoshi|matlab|kabhi|sirf|bina|tera|teri|mere|mera|kisi|logon|jaata|jaate|hota|hoti|raat|subah|aaj|kal|mehnat)\b/i;
 
 function pickOpeningHook(text) {
   const src = String(text || '');
-  const pool = HINGLISH_HOOK_RE.test(src) ? OPENING_HOOKS_HG : OPENING_HOOKS_EN;
   let hash = 0;
   for (let i = 0; i < src.length; i++) hash = (hash * 31 + src.charCodeAt(i)) >>> 0;
-  return pool[hash % pool.length];
+  return OPENING_HOOKS[hash % OPENING_HOOKS.length];
 }
 
 function buildAss({ text, watermark, total, W, H, variant = 'center', font = fonts.FONTS.anton, attribution = '', openingHook = null }) {
