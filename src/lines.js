@@ -191,22 +191,40 @@ for (const mood of Object.keys(SEED_FRESH)) {
 
 const CTAS = {
   heartbreak: [
-    'Tag someone who needs to read this.',
-    'Save this for the night you cannot sleep.',
-    'Which line hit hardest? Comment below.',
-    'Send this to the person you are trying to forget.',
+    'Be honest, have you ever had to walk away like this?',
+    'Agree or disagree with this one?',
+    'Some nights this hits a little too close.',
+    'Do you think time actually heals it, or just dulls it?',
   ],
   growth: [
-    'Save this. Read it tomorrow morning.',
-    'Which line cut the deepest? Comment below.',
-    'Tag someone who is about to quit.',
-    'Save and reread in a week.',
+    'Do you actually agree with this, or do you see it differently?',
+    'What is one habit that quietly changed things for you?',
+    'Have you noticed how true this becomes over time?',
+    'Is it discipline, or just finding a reason big enough?',
   ],
   motivation: [
-    'Send this to the friend who needs it.',
-    'Hit like if this was for you.',
-    'Comment which line was true for you.',
-    'Save this for the day you want to quit.',
+    'Agree or disagree — which side are you on?',
+    'Be honest, is this something you learned the hard way?',
+    'What would you tell your younger self about this?',
+    'Feels uncomfortable, mostly because it is true.',
+  ],
+};
+
+const HINGLISH_CTAS = {
+  heartbreak: [
+    'Sach batana, kabhi aisa feel kiya hai?',
+    'Waqt sach mein sab bhula deta hai, ya sirf aadat lag jaati hai?',
+    'Agree karte ho ya tumhara experience alag raha?',
+  ],
+  growth: [
+    'Sach laga toh batana, tumhe kya lagta hai?',
+    'Agree karte ho ya alag sochte ho?',
+    'Ye baat time ke saath zyada sahi lagti hai na?',
+  ],
+  motivation: [
+    'Seedhi baat hai — agree ya disagree?',
+    'Kabhi khud ke saath ye experience hua hai?',
+    'Sach batana, aisa hi hota hai na?',
   ],
 };
 
@@ -970,12 +988,24 @@ function fallbackHashtags(mood, theme) {
  * The model writes the middle part so captions do not read like a template;
  * the curated CTA pool is used when it is unavailable.
  */
-async function buildCaption({ theme, mood, line, credit = '' }) {
+const HINGLISH_WORD_RE = /\b(hain|nahi|karna|lagta|zyada|woh|tumhare|apni|apna|waqt|baad|sahi|galat|dost|zindagi|samajh|khamoshi|matlab|kabhi|sirf|bina|tera|teri|mere|mera|kisi|logon|jaata|jaate|hota|hoti|raat|subah|aaj|kal|mehnat)\b/i;
+
+async function buildCaption({ theme, mood, line, credit = '', engine = '' }) {
   let hashtags = null;
   let hook = '';
+  const isHinglish = engine === 'bank-hinglish' || HINGLISH_WORD_RE.test(String(line || ''));
+  const langRule = isHinglish
+    ? 'Natural Roman-script Hinglish only, matching the quote (do NOT translate to English or use Devanagari).'
+    : "English only, matching the quote's language.";
+  const pageDesc = isHinglish
+    ? 'relatable Hinglish quotes for Indian audiences'
+    : 'hard-hitting English quotes';
+  const tagRule = isHinglish
+    ? 'Then 9 hashtags: include #hinglish #hindiquotes #hinglishquotes plus 6 theme/discovery tags. Lowercase, no spaces, no duplicates.'
+    : 'Then 9 hashtags: 2 broad quote tags, 3 specific to this theme, 2 about feelings/mindset, 2 discovery tags. Lowercase, no spaces, no duplicates.';
 
   const out = await chatJson(
-    `You manage the Instagram page @${String(config.channel.handle || '').replace('@', '')} (hard-hitting English quotes).
+    `You manage the Instagram page @${String(config.channel.handle || '').replace('@', '')} (${pageDesc}).
 
 Quote for this Reel:
 "${line}"
@@ -983,12 +1013,12 @@ Quote for this Reel:
 Write the post caption.
 
 RULES
-- 1 or 2 short sentences. Maximum 140 characters total. English only, matching the quote's language.
+- 1 or 2 short sentences. Maximum 140 characters total. ${langRule}
 - Do not repeat the quote. Do not start with "This quote".
 - It should feel like a caption a real person wrote, not a motivational page.
-- Optionally one short call to action (save, send to someone, comment). At most one.
+- If it fits naturally, end with ONE quiet, relatable question that makes readers want to share their opinion (e.g. "Agree or disagree?", "Be honest, does this hit close?"). Never beg or force it — never write "Comment below", "Tag 3 friends", or "Like and share".
 - No emojis at the start. Maximum one emoji, only if it truly fits.
-- Then 9 hashtags: 2 broad quote tags, 3 specific to this theme, 2 about feelings/mindset, 2 discovery tags. Lowercase, no spaces, no duplicates.
+- ${tagRule}
 
 Return JSON only:
 {"hook":"...","hashtags":["#...","#..."]}`,
@@ -1000,12 +1030,19 @@ Return JSON only:
     hashtags = cleanHashtags(out.hashtags, { max: 12 });
   }
 
-  if (!hashtags || hashtags.length < 5) hashtags = fallbackHashtags(mood, theme);
+  if (!hashtags || hashtags.length < 5) {
+    hashtags = fallbackHashtags(mood, theme);
+    if (isHinglish) {
+      hashtags = cleanHashtags(['#hinglish', '#hindiquotes', '#hinglishquotes', ...hashtags], { max: 12 });
+    }
+  }
 
   if (!hook) {
-    const ctaPool = CTAS[mood] || CTAS.motivation;
-    hook = store.pickAsset('cta', ctaPool) || ctaPool[0];
-    store.markAsset('cta', hook);
+    const bankSet = isHinglish ? HINGLISH_CTAS : CTAS;
+    const ctaPool = bankSet[mood] || bankSet.motivation;
+    const ctaKey = isHinglish ? 'cta_hg' : 'cta';
+    hook = store.pickAsset(ctaKey, ctaPool) || ctaPool[0];
+    store.markAsset(ctaKey, hook);
   }
 
   const parts = [String(line).trim(), '', hook, '', hashtags.join(' ')];
