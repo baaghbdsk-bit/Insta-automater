@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "accounts": {
+    "1": {
+      "handle": "@brain_rot_offical",
+      "lane": "hot_takes_and_pov",
+      "mood": "motivation",
+      "theme": "reality",
+      "hashtags": ["#hottake", "#unpopularopinion", "#relatable", "#pov", "#reels", "#explorepage", "#funny", "#genz", "#viral"],
+      "lines": [
+        { "id": "br-001", "line": "Hot take: replying instantly doesn't make you desperate. Acting busy on purpose is way weirder.", "hook": "Agree or disagree?" },
+        { "id": "br-002", "line": "POV: It's 2 AM, you're wide awake, and suddenly you're planning your entire life reset starting tomorrow.", "hook": "Be honest, this happens at least twice a week." },
+        { "id": "br-003", "line": "Unpopular opinion: most people don't hate Mondays. They just hate spending 8 hours pretending to care.", "hook": "Tell me I'm wrong." },
+        { "id": "br-004", "line": "Nothing humbles you faster than opening your phone to check the time and losing 45 minutes on reels.", "hook": "Literally all of us." },
+        { "id": "br-005", "line": "Hot take: texting is better than calling unless something is actually on fire.", "hook": "Team text or team call?" },
+        { "id": "br-006", "line": "POV: You said 'I'm going to sleep early tonight' three hours ago and you're still scrolling.", "hook": "Caught in 4K." },
+        { "id": "br-007", "line": "Unpopular opinion: staying home alone on a Friday night is actually top-tier luxury.", "hook": "Outside or staying in?" },
+        { "id": "br-008", "line": "You know adulthood hit when getting a good night's sleep feels better than going to a party.", "hook": "What age did this hit you?" },
+        { "id": "br-009", "line": "Hot take: people who use read receipts and still reply in 5 seconds are built different.", "hook": "Read receipts on or off?" },
+        { "id": "br-010", "line": "POV: You're overthinking a 3-word text that the other person already forgot they sent.", "hook": "Every single time." },
+        { "id": "br-011", "line": "Unpopular opinion: coffee tastes terrible, most of us are just addicted to the vibe and the caffeine.", "hook": "Coffee lovers, defend yourselves." },
+        { "id": "br-012", "line": "Why does 'let's catch up soon' always mean we won't speak again for another eight months?", "hook": "Accurate or too accurate?" },
+        { "id": "br-013", "line": "Hot take: cutting your screen time in half fixes half the problems people blame on stress.", "hook": "What's your daily screen time right now?" },
+        { "id": "br-014", "line": "POV: You clean one corner of your room, get exhausted, and call it a productive weekend.", "hook": "Count it as a win." },
+        { "id": "br-015", "line": "Unpopular opinion: buying iced coffee won't fix your life, but skipping it definitely won't make you rich either.", "hook": "Which side are you on?" },
+        { "id": "br-016", "line": "The hardest decision of the day isn't work or goals. It's figuring out what to eat every single night.", "hook": "Nobody prepares you for this." },
+        { "id": "br-017", "line": "Hot take: silence during a hangout means the friendship is real, not awkward.", "hook": "Agree or disagree?" },
+        { "id": "br-018", "line": "POV: Your brain at 3 PM: completely empty. Your brain at 3 AM: documentary about every mistake since 2016.", "hook": "Why is it always 3 AM?" },
+        { "id": "br-019", "line": "Unpopular opinion: disappearing to fix your life beats posting ten motivational stories about it.", "hook": "Silent grind or share the journey?" },
+        { "id": "br-020", "line": "You say 'I hate drama' yet somehow still want to hear every single detail of the story.", "hook": "Be honest, guilty?" }
+      ]
+    },
+    "2": {
+      "handle": "@grandprix_982",
+      "lane": "deep_questions",
+      "mood": "heartbreak",
+      "theme": "loneliness",
+      "hashtags": ["#realtalk", "#deepthoughts", "#latenightthoughts", "#mentalhealth", "#checkup", "#relatable", "#reels", "#honest", "#explore"],
+      "lines": [
+        { "id": "gp-001", "line": "How's your day actually going, bro? Not the 'I'm fine' answer — how are you really doing?", "hook": "Say it honestly in the comments." },
+        { "id": "gp-002", "line": "Pause scrolling for 5 seconds. Are you genuinely okay right now, or just keeping yourself busy?", "hook": "No fake answers here." },
+        { "id": "gp-003", "line": "Most of us waste hours scrolling reels to avoid sitting quietly with our own thoughts. What are you avoiding?", "hook": "Be real with yourself." },
+        { "id": "gp-004", "line": "When was the last time someone asked how you were doing and actually waited for the real answer?", "hook": "If nobody asked today — how are you?" },
+        { "id": "gp-005", "line": "What's one thing draining your energy lately that you haven't told anyone about yet?", "hook": "Drop it here if you need to let it out." },
+        { "id": "gp-006", "line": "Are you still awake right now because you aren't tired, or because tomorrow feels heavy?", "hook": "Late night check-in." },
+        { "id": "gp-007", "line": "If you could fix just ONE thing in your life tomorrow morning, what would it be?", "hook": "One honest answer." },
+        { "id": "gp-008", "line": "Be honest: are you proud of how you spent the last six months, or just surviving them?", "hook": "No judgment either way." },
+        { "id": "gp-009", "line": "Who is the first person you'd call at 2 AM if everything fell apart — and would they pick up?", "hook": "Think about that for a second." },
+        { "id": "gp-010", "line": "What's one conversation you keep putting off because you already know it's going to hurt?", "hook": "We all have at least one." },
+        { "id": "gp-011", "line": "Did you actually enjoy today, or did it just blur by like yesterday did?", "hook": "Pause and check in." },
+        { "id": "gp-012", "line": "What's something you worked really hard for this year that nobody even noticed?", "hook": "Tell us — you deserve credit for it." },
+        { "id": "gp-013", "line": "Are you really tired of people, or just tired of being the only one who puts in effort?", "hook": "Which one hits closer?" },
+        { "id": "gp-014", "line": "If someone checked your camera roll and search history from this week, would they know you're stressed?", "hook": "Honest question." },
+        { "id": "gp-015", "line": "What age did life stop feeling simple and start feeling like a checklist?", "hook": "Drop the age below." },
+        { "id": "gp-016", "line": "Do you miss a person from your past, or do you just miss who you were back then?", "hook": "Sit with that one." },
+        { "id": "gp-017", "line": "What's one small thing that actually made you smile this week?", "hook": "Share something good." },
+        { "id": "gp-018", "line": "If you didn't have to worry about money or opinions, what would you be doing right now?", "hook": "Tell the truth." },
+        { "id": "gp-019", "line": "Are you scrolling right now out of boredom, or because you don't want to feel lonely?", "hook": "You're not the only one." },
+        { "id": "gp-020", "line": "Real talk: what's one thing you're still quietly hoping works out for you?", "hook": "Hope it happens for you." }
+      ]
+    }
+  }
+}

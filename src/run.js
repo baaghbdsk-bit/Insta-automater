@@ -335,8 +335,45 @@ async function preflight({ dryRun }) {
 
 // ----------------------------------------------------------------- build
 
-async function buildPost({ theme, slot = '', recordDb = true, outSuffix = '' }) {
-  const picked = await lines.compose(theme);
+const ACCOUNTS_BANK_FILE = path.join(paths.root, 'assets', 'quotes', 'accounts.json');
+
+function pickAccountLane(acct) {
+  try {
+    if (!fs.existsSync(ACCOUNTS_BANK_FILE)) return null;
+    const raw = JSON.parse(fs.readFileSync(ACCOUNTS_BANK_FILE, 'utf8'));
+    const cfg = raw?.accounts?.[String(acct)];
+    if (!cfg || !Array.isArray(cfg.lines) || !cfg.lines.length) return null;
+    const kind = `acct_seq_${acct}`;
+    const id = store.pickAsset(kind, cfg.lines.map((l) => l.id));
+    const entry = cfg.lines.find((l) => l.id === id) || cfg.lines[0];
+    if (!entry) return null;
+    store.markAsset(kind, entry.id);
+    return {
+      line: entry.line,
+      hook: entry.hook || '',
+      theme: cfg.theme || 'reality',
+      mood: cfg.mood || 'motivation',
+      hashtags: Array.isArray(cfg.hashtags) ? cfg.hashtags : [],
+      engine: `acct-${cfg.lane || acct}`,
+      bankId: entry.id,
+    };
+  } catch (e) {
+    log.warn(`account ${acct}: lane bank load failed (${String(e.message || e).slice(0, 100)})`);
+    return null;
+  }
+}
+
+async function buildPost({ theme, slot = '', recordDb = true, outSuffix = '', accountOverride = null }) {
+  const picked = accountOverride
+    ? {
+        theme: accountOverride.theme,
+        mood: accountOverride.mood,
+        line: accountOverride.line,
+        author: null,
+        engine: accountOverride.engine,
+        bankId: accountOverride.bankId,
+      }
+    : await lines.compose(theme);
   const meta = lines.themeMeta(picked.theme);
   const variant = chooseVariant();
   const duration = randomDuration();
@@ -445,12 +482,26 @@ async function buildPost({ theme, slot = '', recordDb = true, outSuffix = '' }) 
           ? library.MUSIC_CREDIT
           : '';
 
-    const cap = await lines.buildCaption({
-      theme: meta.theme,
-      mood: meta.mood,
-      line: picked.line,
-      credit,
-    });
+    const cap = accountOverride
+      ? {
+          caption: [
+            picked.line,
+            accountOverride.hook || '',
+            (accountOverride.hashtags || []).join(' '),
+            credit || '',
+          ]
+            .filter(Boolean)
+            .join('\n\n')
+            .slice(0, 2200),
+          hook: accountOverride.hook || '',
+          hashtags: accountOverride.hashtags || [],
+        }
+      : await lines.buildCaption({
+          theme: meta.theme,
+          mood: meta.mood,
+          line: picked.line,
+          credit,
+        });
     // Same caption without the music line, so the YouTube description can carry
     // the credit for the track YouTube actually plays.
     const captionBase =
@@ -700,11 +751,13 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
 
       if (acct > 0) {
         try {
+          const lane = pickAccountLane(acct);
           acctBuilt = await buildPost({
-            theme: chooseTheme(theme),
+            theme: lane ? lane.theme : chooseTheme(theme),
             slot,
             recordDb: false,
             outSuffix: `acct${acct}`,
+            accountOverride: lane,
           });
           isExtraRender = true;
         } catch (renderErr) {
