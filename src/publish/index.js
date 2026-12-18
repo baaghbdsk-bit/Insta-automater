@@ -41,9 +41,19 @@ function normalise(text) {
  * one of the last `lookback` posts. Cheap insurance against a state rollback
  * re-publishing the same quote.
  */
+function quoteKey(text) {
+  // Pick the first substantive line (>= 25 chars) so short account prefixes like
+  // "Save this for later." or "Read that again." never trigger false duplicates.
+  const lines = String(text || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && !l.startsWith('#'));
+  return normalise(lines.find((l) => l.length >= 25) || lines[0] || '');
+}
+
 async function findDuplicate(caption, lookback = 12, account = 0) {
-  const mine = normalise(firstLine(caption));
-  if (mine.length < 8) return null;
+  const mine = quoteKey(caption);
+  if (mine.length < 15) return null;
   let recent;
   try {
     recent = await ig.recentMedia(lookback, account);
@@ -52,7 +62,7 @@ async function findDuplicate(caption, lookback = 12, account = 0) {
     return null;
   }
   for (const m of recent) {
-    if (normalise(firstLine(m.caption)) === mine) return m;
+    if (quoteKey(m.caption) === mine) return m;
   }
   return null;
 }

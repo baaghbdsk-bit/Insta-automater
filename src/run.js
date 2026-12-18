@@ -713,9 +713,11 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
         }
       }
 
+      // Put any account prompt AFTER the quote so line 1 is always the unique quote
+      // (prefixing it caused findDuplicate to block every post after the first one).
       const extraPrompt = ACCOUNT_PROMPTS[acct] || '';
       const acctCaption = extraPrompt && !acctBuilt.caption.includes(extraPrompt)
-        ? `${extraPrompt}\n\n${acctBuilt.caption}`
+        ? `${acctBuilt.caption}\n\n${extraPrompt}`
         : acctBuilt.caption;
 
       let published;
