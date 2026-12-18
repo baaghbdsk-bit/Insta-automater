@@ -159,4 +159,36 @@ async function publishShort({ videoPath, title, description, tags = [] }) {
   return { videoId, url };
 }
 
-module.exports = { isConfigured, publishShort, accessToken, buildShortTitle };
+/**
+ * Posts a top-level comment on a newly uploaded Short. Requires youtube.force-ssl
+ * scope; callers wrap in try/catch so missing scope never breaks uploads.
+ */
+async function postComment({ videoId, text }) {
+  const id = String(videoId || '').trim();
+  const msg = String(text || '').trim().slice(0, 300);
+  if (!id || !msg) return null;
+  const tok = await accessToken();
+  const res = await fetch('https://www.googleapis.com/youtube/v3/commentThreads?part=snippet', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${tok}`,
+      'Content-Type': 'application/json; charset=UTF-8',
+    },
+    body: JSON.stringify({
+      snippet: {
+        videoId: id,
+        topLevelComment: {
+          snippet: { textOriginal: msg },
+        },
+      },
+    }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(`youtube comment failed: HTTP ${res.status} ${JSON.stringify(json).slice(0, 200)}`);
+  }
+  return json.id || null;
+}
+
+module.exports = { isConfigured, publishShort, postComment, accessToken, buildShortTitle };

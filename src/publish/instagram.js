@@ -495,6 +495,19 @@ async function debugToken() {
   return json.data || null;
 }
 
+/**
+ * Posts a top-level comment on a newly published Reel. Non-fatal by design:
+ * callers wrap in try/catch so missing instagram_manage_comments scope never
+ * affects publishing.
+ */
+async function postComment({ mediaId, message, account = 0 }) {
+  const id = String(mediaId || '').trim();
+  const msg = String(message || '').trim().slice(0, 300);
+  if (!id || !msg) return null;
+  const r = await request('POST', `${id}/comments`, { message: msg }, { account });
+  return r.id || null;
+}
+
 module.exports = {
   IgError,
   isConfigured,
@@ -514,6 +527,7 @@ module.exports = {
   publishContainer,
   mediaInfo,
   publishReel,
+  postComment,
   fetchInsights,
   debugToken,
   METRIC_GROUPS,

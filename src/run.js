@@ -731,6 +731,17 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
         results.push({ acct, ok: true, mediaId: published.mediaId, permalink: published.permalink, creationId: published.creationId });
         anySuccess = true;
         log.ok(`account ${acct}: published ${published.mediaId}`);
+        // Auto first comment (non-fatal: skips cleanly if token lacks comment scope)
+        try {
+          const isHg = built.engine === 'bank-hinglish';
+          const firstMsg = (built.hook && built.hook.includes('?'))
+            ? built.hook.slice(0, 180)
+            : (isHg ? 'Sach batana, agree karte ho ya alag sochte ho?' : 'Agree or disagree?');
+          const cid = await ig.postComment({ mediaId: published.mediaId, message: firstMsg, account: acct });
+          if (cid) log.ok(`account ${acct}: posted first comment ${cid}`);
+        } catch (ce) {
+          log.warn(`account ${acct}: first comment skipped (${String(ce.message || ce).slice(0, 120)})`);
+        }
       } catch (e) {
         if (e && e.uncertain) {
           const pubFields = { status: 'publishing', error: String(e.message || e).slice(0, 900) };
@@ -812,6 +823,17 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
         result.notes.push(`youtube: ${ytResult.url}`, `  audio: ${ytAudio.note}`);
         log.ok(`youtube: published Short ${ytResult.videoId}`);
         ytPublished = true;
+        // Auto first comment on YouTube Short (non-fatal: skips cleanly if OAuth lacks comment scope)
+        try {
+          const isHg = built.engine === 'bank-hinglish';
+          const firstMsg = (built.hook && built.hook.includes('?'))
+            ? built.hook.slice(0, 180)
+            : (isHg ? 'Sach batana, agree karte ho ya alag sochte ho?' : 'Agree or disagree?');
+          const cid = await yt.postComment({ videoId: ytResult.videoId, text: firstMsg });
+          if (cid) log.ok(`youtube: posted first comment ${cid}`);
+        } catch (ce) {
+          log.warn(`youtube: first comment skipped (${String(ce.message || ce).slice(0, 120)})`);
+        }
       } catch (e) {
         const msg = String(e.message || e).slice(0, 900);
         // The run still succeeds if IG/another platform succeeded, but make the
