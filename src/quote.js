@@ -104,13 +104,12 @@ function buildAss({ text, watermark, total, W, H, variant = 'center', font = fon
     `Dialogue: 0,${assTime(0)},${assTime(total)},Rule,,0,0,0,,{\\an5\\pos(${W / 2},${ruleY})\\p1}m -44 -2 l 44 -2 44 2 -44 2{\\p0}`,
   ];
 
-  // Instant Frame-1 opening hook eyebrow above the quote (100% opaque at t=0).
+  // Instant Frame-1 opening hook above the quote (bold red, stays visible throughout).
   const hookText = openingHook === '' ? '' : String(openingHook || pickOpeningHook(text)).trim();
   if (hookText && total >= 3) {
-    const hookY = Math.max(265, Math.round(topY - lineH * 0.92));
-    const hookEnd = Math.min(total, 2.8);
+    const hookY = Math.max(255, Math.round(topY - lineH * 1.12));
     events.push(
-      `Dialogue: 1,${assTime(0)},${assTime(hookEnd)},Hook,,0,0,0,,{\\an5\\pos(${W / 2},${hookY})\\fad(0,350)}${esc(hookText)}`
+      `Dialogue: 1,${assTime(0)},${assTime(total)},Hook,,0,0,0,,{\\an5\\pos(${W / 2},${hookY})}${esc(hookText)}`
     );
   }
 
@@ -170,7 +169,7 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Quote,${font.name},${size},&H00FFFFFF,&H000000FF,&H00000000,&H80000000,${font.bold},0,0,0,100,100,1.5,0,1,2.5,6,5,${MARGIN_X},${MARGIN_X},0,1
 Style: Rule,Arial,10,${accent},&H000000FF,&H00000000,&H60000000,0,0,0,0,100,100,0,0,1,0,2,5,0,0,0,1
 Style: Mark,Anton,38,${accent},&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,8,0,1,3,2,8,40,40,150,1
-Style: Hook,Anton,32,${accent},&H000000FF,&H00000000,&H90000000,0,0,0,0,100,100,5,0,1,2.5,3,5,40,40,0,1
+Style: Hook,Anton,54,&H003B3BFF&,&H000000FF,&H00000000,&HC0000000,-1,0,0,0,100,100,4,0,1,5,4,5,40,40,0,1
 ${author ? `Style: Author,${font.name},${authorSize},${accent},&H000000FF,&H00000000,&H9B000000,0,1,0,0,100,100,2,0,1,3,6,5,${MARGIN_X},${MARGIN_X},0,1\n` : ''}
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
