@@ -277,8 +277,59 @@ class GeminiImageProvider {
   }
 }
 
+async function searchUnsplash(query, { perPage = 20 } = {}) {
+  const key = String(env.UNSPLASH_ACCESS_KEY || '').trim();
+  if (!key) return [];
+  const u = new URL('https://api.unsplash.com/search/photos');
+  u.searchParams.set('query', query);
+  u.searchParams.set('orientation', 'portrait');
+  u.searchParams.set('per_page', String(Math.min(perPage, 30)));
+  u.searchParams.set('content_filter', 'high');
+  const res = await fetch(u, {
+    headers: { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' },
+    signal: AbortSignal.timeout(25_000),
+  });
+  if (!res.ok) throw new Error(`unsplash HTTP ${res.status}`);
+  const json = await res.json();
+  return (json.results || []).map((p) => ({
+    provider: 'unsplash',
+    id: String(p.id),
+    key: `unsplash:${p.id}`,
+    url: p.urls?.regular || p.urls?.full,
+    credit: p.user?.name || 'Unsplash',
+    license: 'Unsplash License (free commercial use)',
+    source: p.links?.html || '',
+  })).filter((c) => !!c.url);
+}
+
+async function searchPixabay(query, { perPage = 20 } = {}) {
+  const key = String(env.PIXABAY_API_KEY || '').trim();
+  if (!key) return [];
+  const u = new URL('https://pixabay.com/api/');
+  u.searchParams.set('key', key);
+  u.searchParams.set('q', query);
+  u.searchParams.set('image_type', 'photo');
+  u.searchParams.set('orientation', 'vertical');
+  u.searchParams.set('per_page', String(Math.min(Math.max(perPage, 3), 50)));
+  u.searchParams.set('safesearch', 'true');
+  const res = await fetch(u, { signal: AbortSignal.timeout(25_000) });
+  if (!res.ok) throw new Error(`pixabay HTTP ${res.status}`);
+  const json = await res.json();
+  return (json.hits || []).map((p) => ({
+    provider: 'pixabay',
+    id: String(p.id),
+    key: `pixabay:${p.id}`,
+    url: p.largeImageURL || p.webformatURL,
+    credit: p.user || 'Pixabay',
+    license: 'Pixabay Content License (free commercial use)',
+    source: p.pageURL || '',
+  })).filter((c) => !!c.url);
+}
+
 function activeProviders() {
   const out = [];
+  if (String(env.UNSPLASH_ACCESS_KEY || '').trim()) out.push({ name: 'unsplash', search: searchUnsplash });
+  if (String(env.PIXABAY_API_KEY || '').trim()) out.push({ name: 'pixabay', search: searchPixabay });
   if (String(env.PEXELS_API_KEY || '').trim()) out.push({ name: 'pexels', search: searchPexels });
   out.push({ name: 'openverse', search: searchOpenverse });
   if (GeminiImageProvider.enabled) {
