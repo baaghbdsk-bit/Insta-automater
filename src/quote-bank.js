@@ -174,7 +174,7 @@ function loadHinglish() {
  * - default (auto)     -> ~17:30 IST = English, ~21:15 IST (19:00-05:59 IST) = Hinglish
  */
 function shouldUseHinglish(now = new Date()) {
-  const mode = String(process.env.HINGLISH_MODE || 'auto').trim().toLowerCase();
+  const mode = String(process.env.HINGLISH_MODE || 'off').trim().toLowerCase();
   if (mode === 'off' || mode === 'false' || mode === '0') return false;
   if (mode === 'only' || mode === 'hinglish') return true;
   const istHour = Number(

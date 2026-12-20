@@ -861,9 +861,17 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
       notify.error(`instagram: all accounts failed for post #${built.postId}: ${igErrSummary.slice(0, 300)}`);
     }
 
-    // -------- YouTube Shorts (runs even if Instagram failed)
+    // -------- YouTube Shorts (runs even if Instagram failed, unless every IG account rejected as duplicate)
     let ytPublished = false;
-    if (yt.isConfigured() && !dryRun) {
+    const allIgDuplicate = results.length > 0
+      && !anySuccess
+      && results.every(r => /identical opening line|refusing to publish/i.test(String(r.error || '')));
+    if (allIgDuplicate && !dryRun) {
+      const msg = 'skipped duplicate quote rejected by all IG accounts';
+      log.warn(`youtube: ${msg}`);
+      store.updatePost(built.postId, { yt_error: msg });
+      result.notes.push(`youtube: ${msg}`);
+    } else if (yt.isConfigured() && !dryRun) {
       let ytAudio = null;
       try {
         ytAudio = await prepareYtAudio(built);
@@ -878,17 +886,6 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
         result.notes.push(`youtube: ${ytResult.url}`, `  audio: ${ytAudio.note}`);
         log.ok(`youtube: published Short ${ytResult.videoId}`);
         ytPublished = true;
-        // Auto first comment on YouTube Short (non-fatal: skips cleanly if OAuth lacks comment scope)
-        try {
-          const isHg = built.engine === 'bank-hinglish';
-          const firstMsg = (built.hook && built.hook.includes('?'))
-            ? built.hook.slice(0, 180)
-            : (isHg ? 'Sach batana, agree karte ho ya alag sochte ho?' : 'Agree or disagree?');
-          const cid = await yt.postComment({ videoId: ytResult.videoId, text: firstMsg });
-          if (cid) log.ok(`youtube: posted first comment ${cid}`);
-        } catch (ce) {
-          log.warn(`youtube: first comment skipped (${String(ce.message || ce).slice(0, 120)})`);
-        }
       } catch (e) {
         const msg = String(e.message || e).slice(0, 900);
         // The run still succeeds if IG/another platform succeeded, but make the

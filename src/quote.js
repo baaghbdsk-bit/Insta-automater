@@ -63,32 +63,17 @@ function variantCenterY(variant, H) {
 }
 
 const MOOD_GRADES = {
-  // Modern high-contrast neon-accented grades: deep blacks + punchy saturation.
-  heartbreak: 'eq=contrast=1.24:saturation=1.28:brightness=-0.06:gamma=0.93,colorbalance=rs=-0.04:bs=0.10:bm=0.06:rm=0.03:bh=0.08',
-  growth: 'eq=contrast=1.22:saturation=1.26:brightness=-0.04:gamma=0.95,colorbalance=gs=0.03:bs=0.07:bm=0.03:rh=0.04:bh=0.05',
-  motivation: 'eq=contrast=1.26:saturation=1.34:brightness=-0.05:gamma=0.94,colorbalance=rs=0.06:bs=0.05:rh=0.08:gh=-0.01:bh=0.04',
+  // Balanced vibrant grades: crisp modern color without crushing shadows.
+  heartbreak: 'eq=contrast=1.12:saturation=1.08:brightness=-0.02:gamma=0.99,colorbalance=bs=0.05:bm=0.02:rs=-0.02',
+  growth: 'eq=contrast=1.12:saturation=1.12:brightness=-0.02:gamma=0.99,colorbalance=rs=0.02:gs=0.01:bh=0.02',
+  motivation: 'eq=contrast=1.14:saturation=1.15:brightness=-0.02:gamma=0.99,colorbalance=rs=0.03:gs=0.01:bs=-0.02:rh=0.03',
 };
 
 function gradeForMood(mood) {
   return MOOD_GRADES[mood] || MOOD_GRADES.motivation;
 }
 
-const OPENING_HOOKS = [
-  'READ THIS TWICE',
-  'HARD TRUTH',
-  'WAIT FOR THE END',
-  'LET THAT SINK IN',
-  'MOST PEOPLE MISS THIS',
-];
-
-function pickOpeningHook(text) {
-  const src = String(text || '');
-  let hash = 0;
-  for (let i = 0; i < src.length; i++) hash = (hash * 31 + src.charCodeAt(i)) >>> 0;
-  return OPENING_HOOKS[hash % OPENING_HOOKS.length];
-}
-
-function buildAss({ text, watermark, total, W, H, variant = 'center', font = fonts.FONTS.anton, attribution = '', openingHook = null }) {
+function buildAss({ text, watermark, total, W, H, variant = 'center', font = fonts.FONTS.anton, attribution = '' }) {
   const accent = assColor(config.video.accent);
   const { size, lines } = layout(text, W, font);
   const lineH = Math.round(size * 1.24);
@@ -104,38 +89,11 @@ function buildAss({ text, watermark, total, W, H, variant = 'center', font = fon
     `Dialogue: 0,${assTime(0)},${assTime(total)},Rule,,0,0,0,,{\\an5\\pos(${W / 2},${ruleY})\\p1}m -44 -2 l 44 -2 44 2 -44 2{\\p0}`,
   ];
 
-  // Instant Frame-1 opening hook above the quote (bold red, stays visible throughout).
-  const hookText = openingHook === '' ? '' : String(openingHook || pickOpeningHook(text)).trim();
-  if (hookText && total >= 3) {
-    const hookY = Math.max(255, Math.round(topY - lineH * 1.12));
-    events.push(
-      `Dialogue: 1,${assTime(0)},${assTime(total)},Hook,,0,0,0,,{\\an5\\pos(${W / 2},${hookY})}${esc(hookText)}`
-    );
-  }
-
-  // Word-by-word reading reveal: words start softly dimmed (~28% opacity) so
-  // Frame 1 stays legible behind the instant hook, then snap to 100% bright white
-  // one word at a time (180ms/word, finishing in ~3-4s).
-  let wordIdx = 0;
-  const startMs = 200;
-  const stepMs = 180;
-  const fadeMs = 130;
+  // Every line is 100% opaque crisp white right at t=0 so Frame 1 and Shorts
+  // feed previews are instantly readable (matches the 1,000+ view baseline).
   for (let i = 0; i < lines.length; i++) {
     const y = topY + i * lineH;
-    const words = lines[i].split(/\s+/).filter(Boolean);
-    if (total >= 3 && words.length > 0) {
-      const animated = words
-        .map((w) => {
-          const t0 = startMs + wordIdx * stepMs;
-          const t1 = t0 + fadeMs;
-          wordIdx++;
-          return `{\\alpha&HB8&\\t(${t0},${t1},\\alpha&H00&)}${esc(w)}`;
-        })
-        .join(' ');
-      events.push(`Dialogue: 0,${assTime(0)},${assTime(total)},Quote,,0,0,0,,{\\an5\\pos(${W / 2},${y})}${animated}`);
-    } else {
-      events.push(`Dialogue: 0,${assTime(0)},${assTime(total)},Quote,,0,0,0,,{\\an5\\pos(${W / 2},${y})}${esc(lines[i])}`);
-    }
+    events.push(`Dialogue: 0,${assTime(0)},${assTime(total)},Quote,,0,0,0,,{\\an5\\pos(${W / 2},${y})}${esc(lines[i])}`);
   }
 
   if (author) {
@@ -169,7 +127,6 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Quote,${font.name},${size},&H00FFFFFF,&H000000FF,&H00000000,&H80000000,${font.bold},0,0,0,100,100,1.5,0,1,2.5,6,5,${MARGIN_X},${MARGIN_X},0,1
 Style: Rule,Arial,10,${accent},&H000000FF,&H00000000,&H60000000,0,0,0,0,100,100,0,0,1,0,2,5,0,0,0,1
 Style: Mark,Anton,38,${accent},&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,8,0,1,3,2,8,40,40,150,1
-Style: Hook,Anton,54,&H003B3BFF&,&H000000FF,&H00000000,&HC0000000,-1,0,0,0,100,100,4,0,1,5,4,5,40,40,0,1
 ${author ? `Style: Author,${font.name},${authorSize},${accent},&H000000FF,&H00000000,&H9B000000,0,1,0,0,100,100,2,0,1,3,6,5,${MARGIN_X},${MARGIN_X},0,1\n` : ''}
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

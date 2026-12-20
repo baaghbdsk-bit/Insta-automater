@@ -123,9 +123,16 @@ test('hinglish bank loads 24 unique approved lines and alternates 50/50 by IST s
   assert.ok(hg.every((l) => l.status === 'approved' && MUSIC_MOODS.includes(l.mood)));
   assert.ok(hg.every((l) => l.line.length >= 18 && l.line.length <= 220));
 
-  // 12:00 UTC = 17:30 IST -> English; 15:45 UTC = 21:15 IST -> Hinglish
-  assert.equal(bank.shouldUseHinglish(new Date('2026-12-20T12:00:00Z')), false);
-  assert.equal(bank.shouldUseHinglish(new Date('2026-12-20T15:45:00Z')), true);
+  // 12:00 UTC = 17:30 IST -> English; 15:45 UTC = 21:15 IST -> Hinglish (when HINGLISH_MODE=auto)
+  const prev = process.env.HINGLISH_MODE;
+  process.env.HINGLISH_MODE = 'auto';
+  try {
+    assert.equal(bank.shouldUseHinglish(new Date('2026-12-20T12:00:00Z')), false);
+    assert.equal(bank.shouldUseHinglish(new Date('2026-12-20T15:45:00Z')), true);
+  } finally {
+    if (prev === undefined) delete process.env.HINGLISH_MODE;
+    else process.env.HINGLISH_MODE = prev;
+  }
 
   const picked = bank.pickHinglish('heartbreak');
   assert.ok(picked && picked.mood === 'heartbreak');
