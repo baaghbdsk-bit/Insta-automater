@@ -64,15 +64,19 @@ function buildShortTitle(rawTitle) {
     return `${clauseMatch[1].trim()} ${tags}`;
   }
 
-  // If the full quote fits cleanly with hashtags (<= 65 chars), use it whole
-  if (clean.length + tags.length + 1 <= 65) {
+  // If the full quote fits cleanly within YouTube's 100-char limit with hashtags, use it whole
+  if (clean.length + tags.length + 1 <= 98) {
     return `${clean.replace(/[.!?]+$/, '')} ${tags}`;
   }
 
-  // Otherwise trim cleanly at a word boundary within 46 chars (no awkward mid-thought ellipsis)
-  const cut = clean.slice(0, 46);
+  // Otherwise trim cleanly at a word boundary within 80 chars and drop dangling stop words
+  const cut = clean.slice(0, 80);
   const lastSpace = cut.lastIndexOf(' ');
-  const trimmed = (lastSpace >= 20 ? cut.slice(0, lastSpace) : cut).replace(/[,;:.!?\s]+$/, '');
+  let trimmed = (lastSpace >= 25 ? cut.slice(0, lastSpace) : cut).replace(/[,;:.!?\s]+$/, '');
+  const dangling = /\s+(?:the|a|an|and|or|but|to|of|in|on|for|with|that|who|which|when|is|are|was|were|be|can|cannot|will|would|often|than)$/i;
+  while (dangling.test(trimmed) && trimmed.length > 30) {
+    trimmed = trimmed.replace(dangling, '').replace(/[,;:.!?\s]+$/, '');
+  }
   return `${trimmed} ${tags}`;
 }
 

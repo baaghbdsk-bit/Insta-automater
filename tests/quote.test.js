@@ -16,7 +16,7 @@ test('layout never returns more than four lines', () => {
   for (const text of samples) {
     const out = layout(text, W);
     assert.ok(out.lines.length >= 1 && out.lines.length <= 4, `got ${out.lines.length} lines`);
-    assert.ok(out.size >= 72 && out.size <= 120, `font ${out.size}`);
+    assert.ok(out.size >= 48 && out.size <= 120, `font ${out.size}`);
     for (const l of out.lines) assert.ok(l.length > 0);
   }
 });

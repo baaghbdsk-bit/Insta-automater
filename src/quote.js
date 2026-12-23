@@ -15,7 +15,7 @@ function esc(text) {
   return String(text).replace(/[{}\\]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-const SIZES = [100, 92, 84, 78, 72];
+const SIZES = [100, 92, 84, 78, 72, 66, 60, 54, 48];
 const MARGIN_X = 96;
 
 /** Where the text block sits. Keeps the grid from looking identical every day. */
