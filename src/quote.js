@@ -63,10 +63,10 @@ function variantCenterY(variant, H) {
 }
 
 const MOOD_GRADES = {
-  // Balanced vibrant grades: crisp modern color without crushing shadows.
-  heartbreak: 'eq=contrast=1.12:saturation=1.08:brightness=-0.02:gamma=0.99,colorbalance=bs=0.05:bm=0.02:rs=-0.02',
-  growth: 'eq=contrast=1.12:saturation=1.12:brightness=-0.02:gamma=0.99,colorbalance=rs=0.02:gs=0.01:bh=0.02',
-  motivation: 'eq=contrast=1.14:saturation=1.15:brightness=-0.02:gamma=0.99,colorbalance=rs=0.03:gs=0.01:bs=-0.02:rh=0.03',
+  // A/B Test Step 1: richer modern contrast & saturation without crushing shadows.
+  heartbreak: 'eq=contrast=1.18:saturation=1.14:brightness=-0.03:gamma=0.97,colorbalance=bs=0.07:bm=0.03:rs=-0.03:bh=0.02',
+  growth: 'eq=contrast=1.18:saturation=1.18:brightness=-0.03:gamma=0.97,colorbalance=rs=0.03:gs=0.01:bh=0.04',
+  motivation: 'eq=contrast=1.20:saturation=1.22:brightness=-0.03:gamma=0.97,colorbalance=rs=0.04:gs=0.01:bs=-0.02:rh=0.05',
 };
 
 function gradeForMood(mood) {
