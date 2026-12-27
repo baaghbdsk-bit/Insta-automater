@@ -89,20 +89,33 @@ function buildAss({ text, watermark, total, W, H, variant = 'center', font = fon
     `Dialogue: 0,${assTime(0)},${assTime(total)},Rule,,0,0,0,,{\\an5\\pos(${W / 2},${ruleY})\\p1}m -44 -2 l 44 -2 44 2 -44 2{\\p0}`,
   ];
 
-  // Every line is 100% opaque crisp white right at t=0 so Frame 1 and Shorts
-  // feed previews are instantly readable (matches the 1,000+ view baseline).
+  // A/B Test Step 2: Two-Beat Reveal (default ON; set TWO_BEAT_REVEAL=off to revert).
+  // First half of lines renders 100% opaque crisp white right at t=0 so Frame 1
+  // and Shorts previews stay instantly readable; second half fades in at t=2.0s
+  // to hold viewers through the punchline and boost average view duration.
+  const twoBeat = String(process.env.TWO_BEAT_REVEAL || 'on').toLowerCase() !== 'off' && lines.length >= 2;
+  const splitIdx = twoBeat ? Math.ceil(lines.length / 2) : lines.length;
   for (let i = 0; i < lines.length; i++) {
     const y = topY + i * lineH;
-    events.push(`Dialogue: 0,${assTime(0)},${assTime(total)},Quote,,0,0,0,,{\\an5\\pos(${W / 2},${y})}${esc(lines[i])}`);
+    if (i < splitIdx) {
+      events.push(`Dialogue: 0,${assTime(0)},${assTime(total)},Quote,,0,0,0,,{\\an5\\pos(${W / 2},${y})}${esc(lines[i])}`);
+    } else {
+      events.push(
+        `Dialogue: 0,${assTime(2.0)},${assTime(total)},Quote,,0,0,0,,{\\an5\\pos(${W / 2},${y})\\fad(380,0)}${esc(
+          lines[i]
+        )}`
+      );
+    }
   }
 
   if (author) {
-    // Sits just under the last line, not centred as a separate block, so the
-    // byline reads as part of the quote. Same frame-1 rule as the quote itself.
+    // Sits just under the last line; enters right after the punchline in two-beat mode.
     const authorY = Math.round(topY + (lines.length - 1) * lineH + lineH * 0.72);
+    const authorStart = twoBeat ? 2.2 : 0;
+    const authorTag = twoBeat ? '\\fad(350,0)' : '';
     events.push(
-      `Dialogue: 0,${assTime(0)},${assTime(total)},Author,,0,0,0,,` +
-        `{\\an5\\pos(${W / 2},${authorY})}${esc('— ' + author)}`
+      `Dialogue: 0,${assTime(authorStart)},${assTime(total)},Author,,0,0,0,,` +
+        `{\\an5\\pos(${W / 2},${authorY})${authorTag}}${esc('— ' + author)}`
     );
   }
 

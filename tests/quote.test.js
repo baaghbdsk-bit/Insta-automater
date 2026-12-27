@@ -81,3 +81,36 @@ test('motion expressions stay inside the frame', () => {
     assert.ok(!/undefined|NaN/.test(m.y), m.y);
   }
 });
+
+test('two-beat reveal keeps first half at t=0 and fades second half at t=2.0s', () => {
+  const prev = process.env.TWO_BEAT_REVEAL;
+  try {
+    delete process.env.TWO_BEAT_REVEAL;
+    const out = buildAss({
+      text: 'Sometimes self-respect is simply refusing to compete for a place in their life.',
+      watermark: '',
+      total: 10,
+      W,
+      H: 1920,
+    });
+    const quoteLines = out.ass.split('\n').filter((l) => l.includes(',Quote,'));
+    assert.ok(quoteLines.length >= 2);
+    assert.ok(quoteLines[0].includes('0:00:00.00,'));
+    assert.ok(quoteLines[quoteLines.length - 1].includes('0:00:02.00,'));
+    assert.ok(quoteLines[quoteLines.length - 1].includes('\\fad(380,0)'));
+
+    process.env.TWO_BEAT_REVEAL = 'off';
+    const off = buildAss({
+      text: 'Sometimes self-respect is simply refusing to compete for a place in their life.',
+      watermark: '',
+      total: 10,
+      W,
+      H: 1920,
+    });
+    const offLines = off.ass.split('\n').filter((l) => l.includes(',Quote,'));
+    assert.ok(offLines.every((l) => l.includes('0:00:00.00,')));
+  } finally {
+    if (prev === undefined) delete process.env.TWO_BEAT_REVEAL;
+    else process.env.TWO_BEAT_REVEAL = prev;
+  }
+});
