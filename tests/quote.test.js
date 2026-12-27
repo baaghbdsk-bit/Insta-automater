@@ -82,7 +82,7 @@ test('motion expressions stay inside the frame', () => {
   }
 });
 
-test('two-beat reveal keeps first half at t=0 and fades second half at t=2.0s', () => {
+test('two-beat reveal keeps first half at t=0 and fades second half at t=1.6s', () => {
   const prev = process.env.TWO_BEAT_REVEAL;
   try {
     delete process.env.TWO_BEAT_REVEAL;
@@ -96,8 +96,8 @@ test('two-beat reveal keeps first half at t=0 and fades second half at t=2.0s', 
     const quoteLines = out.ass.split('\n').filter((l) => l.includes(',Quote,'));
     assert.ok(quoteLines.length >= 2);
     assert.ok(quoteLines[0].includes('0:00:00.00,'));
-    assert.ok(quoteLines[quoteLines.length - 1].includes('0:00:02.00,'));
-    assert.ok(quoteLines[quoteLines.length - 1].includes('\\fad(380,0)'));
+    assert.ok(quoteLines[quoteLines.length - 1].includes('0:00:01.60,'));
+    assert.ok(quoteLines[quoteLines.length - 1].includes('\\fad(350,0)'));
 
     process.env.TWO_BEAT_REVEAL = 'off';
     const off = buildAss({

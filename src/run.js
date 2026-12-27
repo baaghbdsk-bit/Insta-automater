@@ -91,8 +91,8 @@ function chooseVariant() {
 }
 
 function randomDuration() {
-  // 8.5–10.0s: tight enough for high completion/replays while giving viewers time to read.
-  return Number((8.5 + Math.random() * 1.5).toFixed(1));
+  // 7.5–8.5s: higher completion % and faster seamless loops while staying readable (validator floor is 7.0s).
+  return Number((7.5 + Math.random() * 1.0).toFixed(1));
 }
 
 // ---------------------------------------------------------------- reconcile

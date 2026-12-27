@@ -91,8 +91,8 @@ function buildAss({ text, watermark, total, W, H, variant = 'center', font = fon
 
   // A/B Test Step 2: Two-Beat Reveal (default ON; set TWO_BEAT_REVEAL=off to revert).
   // First half of lines renders 100% opaque crisp white right at t=0 so Frame 1
-  // and Shorts previews stay instantly readable; second half fades in at t=2.0s
-  // to hold viewers through the punchline and boost average view duration.
+  // and Shorts previews stay instantly readable; second half fades in at t=1.6s
+  // to hold viewers through the punchline inside the tighter 7.5-8.5s clip.
   const twoBeat = String(process.env.TWO_BEAT_REVEAL || 'on').toLowerCase() !== 'off' && lines.length >= 2;
   const splitIdx = twoBeat ? Math.ceil(lines.length / 2) : lines.length;
   for (let i = 0; i < lines.length; i++) {
@@ -101,7 +101,7 @@ function buildAss({ text, watermark, total, W, H, variant = 'center', font = fon
       events.push(`Dialogue: 0,${assTime(0)},${assTime(total)},Quote,,0,0,0,,{\\an5\\pos(${W / 2},${y})}${esc(lines[i])}`);
     } else {
       events.push(
-        `Dialogue: 0,${assTime(2.0)},${assTime(total)},Quote,,0,0,0,,{\\an5\\pos(${W / 2},${y})\\fad(380,0)}${esc(
+        `Dialogue: 0,${assTime(1.6)},${assTime(total)},Quote,,0,0,0,,{\\an5\\pos(${W / 2},${y})\\fad(350,0)}${esc(
           lines[i]
         )}`
       );
@@ -111,8 +111,8 @@ function buildAss({ text, watermark, total, W, H, variant = 'center', font = fon
   if (author) {
     // Sits just under the last line; enters right after the punchline in two-beat mode.
     const authorY = Math.round(topY + (lines.length - 1) * lineH + lineH * 0.72);
-    const authorStart = twoBeat ? 2.2 : 0;
-    const authorTag = twoBeat ? '\\fad(350,0)' : '';
+    const authorStart = twoBeat ? 1.8 : 0;
+    const authorTag = twoBeat ? '\\fad(320,0)' : '';
     events.push(
       `Dialogue: 0,${assTime(authorStart)},${assTime(total)},Author,,0,0,0,,` +
         `{\\an5\\pos(${W / 2},${authorY})${authorTag}}${esc('— ' + author)}`
