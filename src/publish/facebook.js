@@ -27,13 +27,34 @@ function enabled() {
   return !(config.crossPost && config.crossPost.facebook === false);
 }
 
-function isConfigured() {
-  return !!(String(env.FB_PAGE_ID || '').trim() && String(env.FB_PAGE_TOKEN || '').trim());
+function suffix(account = 0) {
+  return account === 0 ? '' : `_${account + 1}`;
 }
 
-async function graph(method, pathname, params = {}) {
+function pageId(account = 0) {
+  return String(env[`FB_PAGE_ID${suffix(account)}`] || '').trim();
+}
+
+function pageToken(account = 0) {
+  return String(env[`FB_PAGE_TOKEN${suffix(account)}`] || '').trim();
+}
+
+function isConfigured(account = 0) {
+  return !!(pageId(account) && pageToken(account));
+}
+
+function configuredAccounts() {
+  const out = [];
+  for (let i = 0; i < 3; i++) {
+    if (isConfigured(i)) out.push(i);
+  }
+  return out;
+}
+
+async function graph(method, pathname, params = {}, { account = 0 } = {}) {
+  const tok = pageToken(account);
   const url = `${GRAPH}/${version()}/${pathname}`;
-  const body = new URLSearchParams({ ...params, access_token: env.FB_PAGE_TOKEN });
+  const body = new URLSearchParams({ ...params, access_token: tok });
   const res = await fetch(url, {
     method,
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -52,12 +73,15 @@ async function graph(method, pathname, params = {}) {
 }
 
 /** Publish a local MP4 as a Facebook Page Reel. Returns { videoId, url }. */
-async function publishReel({ videoPath, description = '', title = '' } = {}) {
-  if (!isConfigured()) throw new Error('facebook: FB_PAGE_ID / FB_PAGE_TOKEN not configured');
+async function publishReel({ videoPath, description = '', title = '', account = 0 } = {}) {
+  const s = suffix(account);
+  const pid = pageId(account);
+  const tok = pageToken(account);
+  if (!pid || !tok) throw new Error(`facebook: FB_PAGE_ID${s} / FB_PAGE_TOKEN${s} not configured`);
   if (!fs.existsSync(videoPath)) throw new Error(`facebook: video not found: ${videoPath}`);
 
   const buf = fs.readFileSync(videoPath);
-  const started = await graph('POST', `${env.FB_PAGE_ID}/video_reels`, { upload_phase: 'start' });
+  const started = await graph('POST', `${pid}/video_reels`, { upload_phase: 'start' }, { account });
   const videoId = started.video_id;
   const uploadUrl = started.upload_url;
   if (!videoId || !uploadUrl) throw new Error('facebook: no video_id / upload_url returned by start');
@@ -65,7 +89,7 @@ async function publishReel({ videoPath, description = '', title = '' } = {}) {
   const uploadRes = await fetch(uploadUrl, {
     method: 'POST',
     headers: {
-      Authorization: `OAuth ${env.FB_PAGE_TOKEN}`,
+      Authorization: `OAuth ${tok}`,
       'content-type': 'application/octet-stream',
       offset: '0',
       file_size: String(buf.length),
@@ -77,20 +101,20 @@ async function publishReel({ videoPath, description = '', title = '' } = {}) {
   if (!uploadRes.ok || uploaded.success !== true) {
     throw new Error(`facebook: upload failed: ${JSON.stringify(uploaded).slice(0, 250)}`);
   }
-  log.info(`facebook: uploaded ${(buf.length / 1048576).toFixed(1)} MB (video ${videoId})`);
+  log.info(`facebook (acct ${account}): uploaded ${(buf.length / 1048576).toFixed(1)} MB (video ${videoId})`);
 
-  const finish = await graph('POST', `${env.FB_PAGE_ID}/video_reels`, {
+  const finish = await graph('POST', `${pid}/video_reels`, {
     upload_phase: 'finish',
     video_id: videoId,
     video_state: 'PUBLISHED',
     description: description || '',
     ...(title ? { title: title.slice(0, 100) } : {}),
-  });
+  }, { account });
   if (!finish.success) throw new Error(`facebook: publish rejected: ${JSON.stringify(finish).slice(0, 250)}`);
 
-  const url = `https://www.facebook.com/${env.FB_PAGE_ID}/videos/${videoId}`;
-  log.ok(`facebook: published Page Reel ${videoId} -> ${url}`);
+  const url = `https://www.facebook.com/${pid}/videos/${videoId}`;
+  log.ok(`facebook (acct ${account}): published Page Reel ${videoId} -> ${url}`);
   return { videoId, url };
 }
 
-module.exports = { enabled, isConfigured, publishReel, graph };
+module.exports = { enabled, isConfigured, configuredAccounts, pageId, pageToken, publishReel, graph };

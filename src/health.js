@@ -72,22 +72,23 @@ async function check() {
   }
 
   // ---- Facebook cross-post credentials --------------------------------------
-  const fbOn = fb.enabled() && fb.isConfigured();
-  if (fbOn) {
+  const fbAccounts = fb.enabled() ? fb.configuredAccounts() : [];
+  const fbOn = fbAccounts.includes(0);
+  for (const acct of fbAccounts) {
     try {
       const u = new URL('https://graph.facebook.com/debug_token');
-      u.searchParams.set('input_token', env.FB_PAGE_TOKEN);
+      u.searchParams.set('input_token', fb.pageToken(acct));
       u.searchParams.set('access_token', `${env.FB_APP_ID}|${env.FB_APP_SECRET}`);
       const r = await fetch(u, { signal: AbortSignal.timeout(30_000) });
       const j = await r.json().catch(() => ({}));
       const scopes = (j.data && j.data.scopes) || [];
       if (!scopes.includes('pages_manage_posts')) {
-        problems.push('facebook: Page token lacks pages_manage_posts - Page Reel cross-post will fail');
+        problems.push(`facebook acct ${acct}: Page token lacks pages_manage_posts - Page Reel cross-post will fail`);
       } else {
-        log.ok('facebook: Page token has pages_manage_posts');
+        log.ok(`facebook acct ${acct}: Page token has pages_manage_posts`);
       }
     } catch (e) {
-      problems.push(`facebook token check: ${String(e.message).slice(0, 200)}`);
+      problems.push(`facebook acct ${acct} token check: ${String(e.message).slice(0, 200)}`);
     }
   }
 

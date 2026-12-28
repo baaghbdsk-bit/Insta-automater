@@ -774,6 +774,7 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
         : acctBuilt.caption;
 
       let published;
+      let igDuplicate = false;
       try {
         published = await publishVideo({
           postId: built.postId,
@@ -798,6 +799,7 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
           log.warn(`account ${acct}: first comment skipped (${String(ce.message || ce).slice(0, 120)})`);
         }
       } catch (e) {
+        igDuplicate = /identical opening line|refusing to publish/i.test(String((e && e.message) || e));
         if (e && e.uncertain) {
           const pubFields = { status: 'publishing', error: String(e.message || e).slice(0, 900) };
           if (e.creationId) pubFields[creationCol] = e.creationId;
@@ -808,6 +810,32 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
         results.push({ acct, ok: false, error: String(e.message || e).slice(0, 300) });
         allSuccess = false;
         log.warn(`account ${acct}: failed (${String(e.message || e).slice(0, 120)})`);
+      }
+
+      // -------- Facebook Page Reel per account (additive cross-post, never fails IG/YT)
+      try {
+        if (!igDuplicate && fb.enabled() && fb.isConfigured(acct) && !dryRun) {
+          try {
+            const fbResult = await fb.publishReel({
+              videoPath: acctBuilt.outPath,
+              description: acctCaption,
+              title: acctBuilt.line,
+              account: acct,
+            });
+            store.updatePost(built.postId, { [`fb_id${suffix}`]: fbResult.videoId, [`fb_error${suffix}`]: null });
+            result.notes.push(`facebook acct ${acct}: ${fbResult.url}`);
+            log.ok(`facebook (acct ${acct}): published Page Reel ${fbResult.videoId}`);
+          } catch (fbErr) {
+            const msg = String(fbErr.message || fbErr).slice(0, 900);
+            store.updatePost(built.postId, { [`fb_error${suffix}`]: msg });
+            notify.warn(`facebook acct ${acct}: cross-post failed for post #${built.postId}: ${msg}`);
+            result.notes.push(`facebook acct ${acct}: failed - ${msg.slice(0, 120)}`);
+          }
+        } else if (!dryRun && !fb.isConfigured(acct)) {
+          result.notes.push(
+            `facebook acct ${acct}: ${fb.enabled() ? `not configured (FB_PAGE_ID${suffix}/FB_PAGE_TOKEN${suffix} missing)` : 'disabled'}`
+          );
+        }
       } finally {
         if (isExtraRender && acctBuilt.outPath && acctBuilt.outPath !== built.outPath) {
           try { fs.rmSync(acctBuilt.outPath, { force: true }); } catch {}
@@ -913,29 +941,6 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
       } else {
         throw new Error(results.map(r => `acct ${r.acct}: ${r.error}`).join('; '));
       }
-    }
-
-    // -------- Facebook Page Reel (additive cross-post, never fails the IG run)
-    if (fb.enabled() && fb.isConfigured() && !dryRun) {
-      try {
-        const fbResult = await fb.publishReel({
-          videoPath: built.outPath,
-          description: built.caption,
-          title: built.line,
-        });
-        store.updatePost(built.postId, { fb_id: fbResult.videoId, fb_error: null });
-        result.notes.push(`facebook: ${fbResult.url}`);
-        log.ok(`facebook: published Page Reel ${fbResult.videoId}`);
-      } catch (e) {
-        const msg = String(e.message || e).slice(0, 900);
-        store.updatePost(built.postId, { fb_error: msg });
-        notify.warn(`facebook: cross-post failed for post #${built.postId}: ${msg}`);
-        result.notes.push(`facebook: failed - ${msg.slice(0, 120)}`);
-      }
-    } else if (!dryRun) {
-      result.notes.push(
-        `facebook: cross-post ${fb.enabled() ? 'not configured (FB_PAGE_ID/FB_PAGE_TOKEN missing)' : 'disabled'}`
-      );
     }
 
     store.finishRun(runId, { status: result.status, postId: built.postId });

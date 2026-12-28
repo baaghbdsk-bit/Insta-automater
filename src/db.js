@@ -120,6 +120,10 @@ ensureColumn('posts', 'permalink_3', 'TEXT');
 ensureColumn('posts', 'creation_id_3', 'TEXT');
 ensureColumn('posts', 'yt_error', 'TEXT');
 ensureColumn('posts', 'fb_error', 'TEXT');
+ensureColumn('posts', 'fb_id_2', 'TEXT');
+ensureColumn('posts', 'fb_error_2', 'TEXT');
+ensureColumn('posts', 'fb_id_3', 'TEXT');
+ensureColumn('posts', 'fb_error_3', 'TEXT');
 
 // ---- state -----------------------------------------------------------------
 function getState(key, fallback = null) {
