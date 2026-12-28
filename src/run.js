@@ -13,6 +13,7 @@ const { config, paths, env } = require('./config');
 const { log, slug } = require('./util');
 const store = require('./db');
 const lines = require('./lines');
+const quoteBank = require('./quote-bank');
 const library = require('./library');
 const quotes = require('./quote');
 const mix = require('./music-mix');
@@ -373,7 +374,7 @@ async function buildPost({ theme, slot = '', recordDb = true, outSuffix = '', ac
         engine: accountOverride.engine,
         bankId: accountOverride.bankId,
       }
-    : await lines.compose(theme);
+    : await lines.compose(theme, { allowHinglish: false });
   const meta = lines.themeMeta(picked.theme);
   const variant = chooseVariant();
   const duration = randomDuration();
@@ -482,7 +483,7 @@ async function buildPost({ theme, slot = '', recordDb = true, outSuffix = '', ac
           ? library.MUSIC_CREDIT
           : '';
 
-    const cap = accountOverride
+    const cap = accountOverride && !accountOverride.buildCaption
       ? {
           caption: [
             picked.line,
@@ -501,6 +502,7 @@ async function buildPost({ theme, slot = '', recordDb = true, outSuffix = '', ac
           mood: meta.mood,
           line: picked.line,
           credit,
+          engine: picked.engine,
         });
     // Same caption without the music line, so the YouTube description can carry
     // the credit for the track YouTube actually plays.
@@ -764,6 +766,36 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
           log.warn(`account ${acct}: separate render failed (${String(renderErr.message || renderErr).slice(0, 120)}), falling back to primary video`);
           acctBuilt = built;
         }
+      } else if (acct === 0 && quoteBank.shouldUseHinglish()) {
+        // Keep `built` (and YouTube Shorts) strictly English; render a separate
+        // Hinglish Reel for Instagram account 0 (+ linked Facebook Page) only.
+        try {
+          const mood = lines.themeMeta(built.theme).mood;
+          const hg = quoteBank.pickHinglish(mood);
+          if (hg) {
+            acctBuilt = await buildPost({
+              theme: hg.theme || built.theme,
+              slot,
+              recordDb: false,
+              outSuffix: 'acct0-hg',
+              accountOverride: {
+                line: hg.line,
+                theme: hg.theme || built.theme,
+                mood: hg.mood || mood,
+                engine: 'bank-hinglish',
+                bankId: hg.id,
+                buildCaption: true,
+              },
+            });
+            quoteBank.markUsedHinglish(hg);
+            isExtraRender = true;
+            result.notes.push(`account 0 hinglish (${hg.id}): ${hg.line}`);
+            log.ok(`account 0: rendered Hinglish Reel (${hg.id}) — YouTube stays English`);
+          }
+        } catch (hgErr) {
+          log.warn(`account 0: Hinglish render failed (${String(hgErr.message || hgErr).slice(0, 120)}), falling back to English video`);
+          acctBuilt = built;
+        }
       }
 
       // Put any account prompt AFTER the quote so line 1 is always the unique quote
@@ -789,7 +821,7 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
         log.ok(`account ${acct}: published ${published.mediaId}`);
         // Auto first comment (non-fatal: skips cleanly if token lacks comment scope)
         try {
-          const isHg = built.engine === 'bank-hinglish';
+          const isHg = acctBuilt.engine === 'bank-hinglish';
           const firstMsg = (built.hook && built.hook.includes('?'))
             ? built.hook.slice(0, 180)
             : (isHg ? 'Sach batana, agree karte ho ya alag sochte ho?' : 'Agree or disagree?');

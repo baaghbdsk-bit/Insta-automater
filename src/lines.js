@@ -885,12 +885,12 @@ function claimGenerated(row) {
  * bank is the offline fallback and is mapped back to the canonical theme for
  * its mood, so analytics stay honest.
  */
-async function compose(theme, { allowGenerate = true } = {}) {
+async function compose(theme, { allowGenerate = true, allowHinglish = true } = {}) {
   const meta = themeMeta(theme);
 
   // Curated lines are the default. Set LINE_SOURCE=llm to restore generation.
   if (String(env.LINE_SOURCE || 'bank') !== 'llm') {
-    if (quoteBank.shouldUseHinglish()) {
+    if (allowHinglish && quoteBank.shouldUseHinglish()) {
       const hg = quoteBank.pickHinglish(meta.mood);
       if (hg) {
         quoteBank.markUsedHinglish(hg);
