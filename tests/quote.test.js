@@ -82,28 +82,36 @@ test('motion expressions stay inside the frame', () => {
   }
 });
 
-test('two-beat reveal keeps first half at t=0 and fades second half at t=1.6s', () => {
+test('gradual opacity reveal holds line 1 at t=0 and fades each following line slowly', () => {
   const prev = process.env.TWO_BEAT_REVEAL;
   try {
     delete process.env.TWO_BEAT_REVEAL;
     const out = buildAss({
       text: 'Sometimes self-respect is simply refusing to compete for a place in their life.',
       watermark: '',
-      total: 10,
+      total: 8,
       W,
       H: 1920,
     });
     const quoteLines = out.ass.split('\n').filter((l) => l.includes(',Quote,'));
     assert.ok(quoteLines.length >= 2);
     assert.ok(quoteLines[0].includes('0:00:00.00,'));
-    assert.ok(quoteLines[quoteLines.length - 1].includes('0:00:01.60,'));
-    assert.ok(quoteLines[quoteLines.length - 1].includes('\\fad(350,0)'));
+    assert.ok(!quoteLines[0].includes('\\fad('));
+    const step = quoteLines.length === 2 ? 0.9 : quoteLines.length === 3 ? 0.8 : 0.7;
+    const times = quoteLines.map((l) => {
+      const m = l.match(/0:00:0(\d\.\d\d),/);
+      return m ? Number(m[1]) : -1;
+    });
+    for (let i = 1; i < quoteLines.length; i++) {
+      assert.ok(Math.abs(times[i] - Number((i * step).toFixed(2))) < 0.001, `line ${i} start ${times[i]}`);
+      assert.ok(quoteLines[i].includes('\\fad(750,0)'));
+    }
 
     process.env.TWO_BEAT_REVEAL = 'off';
     const off = buildAss({
       text: 'Sometimes self-respect is simply refusing to compete for a place in their life.',
       watermark: '',
-      total: 10,
+      total: 8,
       W,
       H: 1920,
     });
