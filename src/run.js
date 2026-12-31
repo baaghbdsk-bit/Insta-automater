@@ -764,11 +764,18 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
 
     const ACCOUNT_PROMPTS = [
       '',
-      'Save this for later.',
-      'Read that again.',
+      'Agree or nah?',
+      '',
     ];
 
+    const staggerOn = !dryRun && String(env.ACCOUNT_STAGGER || '1') !== '0';
+
     for (const acct of accounts) {
+      if (acct > 0 && staggerOn) {
+        const waitSec = 300 + Math.floor(Math.random() * 181); // 5-8 min random gap
+        log.info(`account ${acct}: staggering publish by ${Math.round(waitSec / 60 * 10) / 10} min`);
+        await new Promise((resolve) => setTimeout(resolve, waitSec * 1000));
+      }
       const suffix = acct === 0 ? '' : `_${acct + 1}`;
       const creationCol = `creation_id${suffix}`;
       let acctBuilt = built;
