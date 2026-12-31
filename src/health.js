@@ -102,7 +102,8 @@ async function check() {
   if (last) {
     log.info(`last publish: post #${last.id} (${last.published_at || 'no timestamp'})`);
     if (!last.ig_id) problems.push(`post #${last.id}: missing ig_id`);
-    if (ytOn && !last.yt_id) {
+    const ytIntentionallySkipped = String(last.yt_error || '').startsWith('skipped:');
+    if (ytOn && !last.yt_id && !ytIntentionallySkipped) {
       problems.push(`post #${last.id}: missing yt_id (${last.yt_error || 'no error recorded'})`);
     }
     if (fbOn && !last.fb_id) {
@@ -114,7 +115,7 @@ async function check() {
   // post recovered, because it means one Short never reached YouTube.
   const since = new Date(Date.now() - 86_400_000).toISOString();
   const recentErrors = store.db
-    .prepare('SELECT id, yt_error FROM posts WHERE yt_error IS NOT NULL AND created_at >= ? ORDER BY id DESC LIMIT 10')
+    .prepare("SELECT id, yt_error FROM posts WHERE yt_error IS NOT NULL AND yt_error NOT LIKE 'skipped:%' AND created_at >= ? ORDER BY id DESC LIMIT 10")
     .all(since);
   for (const row of recentErrors) {
     problems.push(`post #${row.id}: yt_error ${String(row.yt_error).slice(0, 160)}`);

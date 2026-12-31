@@ -108,15 +108,23 @@ function pickTrack(mood) {
  * files of unknown provenance, which is the whole thing we are avoiding.
  * Returns { path, credit, source } or null when nothing in the repo is safe.
  */
+// Tracks in assets/music/youtube/ that clash with a dark moody quote vibe.
+const YT_NON_MOODY_RE = /(motor hums|outlaw's farewell|everlasting arms|moonlight in mexico|tales from southern mexico|serenade wicked)/i;
+
 function pickYtTrack(mood) {
+  const moodyOnly = String(env.YT_MOODY_MUSIC || '1') !== '0';
   const pools = [
     { root: MUSIC_YT, source: 'audio-library', credit: 'Music: YouTube Audio Library' },
     { root: MUSIC, source: 'cc-by', credit: MUSIC_CREDIT },
   ];
   for (const p of pools) {
-    const pool = moodPool(p.root, mood, AUDIO_EXT).filter(
+    let pool = moodPool(p.root, mood, AUDIO_EXT).filter(
       (f) => !/[\\/](custom|youtube)[\\/]/.test(f) || p.root === MUSIC_YT
     );
+    if (moodyOnly && p.root === MUSIC_YT) {
+      const filtered = pool.filter((f) => !YT_NON_MOODY_RE.test(path.basename(f)));
+      if (filtered.length) pool = filtered;
+    }
     if (!pool.length) continue;
     const chosen = store.pickAsset('yt-music', pool);
     if (!chosen) continue;

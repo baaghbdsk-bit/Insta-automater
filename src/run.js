@@ -615,6 +615,29 @@ async function prepareYtAudio(built) {
 
 // ------------------------------------------------------------------- main
 
+function shouldSkipYoutube(now = new Date()) {
+  if (String(env.YT_ONCE_DAILY || '0') !== '1') return null;
+  const doneYtToday = store.db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM posts WHERE yt_id IS NOT NULL AND COALESCE(published_at, created_at) >= ?`
+    )
+    .get(store.startOfToday());
+  if (doneYtToday && Number(doneYtToday.n) >= 1) {
+    return 'skipped: daily YouTube cap (1/day) already reached';
+  }
+  const istHour = Number(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      hour12: false,
+    }).format(now)
+  );
+  if (istHour >= 19 || istHour < 6) {
+    return 'skipped: YT_ONCE_DAILY runs on 5:20 PM IST slot only';
+  }
+  return null;
+}
+
 async function run({ slot = '', theme = '', dryRun = false, force = false } = {}) {
   const runId = store.startRun(slot);
   const startedAt = new Date();
@@ -926,11 +949,11 @@ async function run({ slot = '', theme = '', dryRun = false, force = false } = {}
     const allIgDuplicate = results.length > 0
       && !anySuccess
       && results.every(r => /identical opening line|refusing to publish/i.test(String(r.error || '')));
-    if (allIgDuplicate && !dryRun) {
-      const msg = 'skipped duplicate quote rejected by all IG accounts';
-      log.warn(`youtube: ${msg}`);
-      store.updatePost(built.postId, { yt_error: msg });
-      result.notes.push(`youtube: ${msg}`);
+    const ytSkipReason = allIgDuplicate ? 'skipped: duplicate quote rejected by all IG accounts' : shouldSkipYoutube();
+    if (ytSkipReason && !dryRun) {
+      log.info(`youtube: ${ytSkipReason}`);
+      store.updatePost(built.postId, { yt_error: ytSkipReason });
+      result.notes.push(`youtube: ${ytSkipReason}`);
     } else if (yt.isConfigured() && !dryRun) {
       let ytAudio = null;
       try {
@@ -1029,4 +1052,4 @@ function safe(fn) {
   }
 }
 
-module.exports = { run, buildPost, chooseTheme, chooseVariant, reconcileStale, tokenHealth, prepareYtAudio };
+module.exports = { run, buildPost, chooseTheme, chooseVariant, reconcileStale, tokenHealth, prepareYtAudio, shouldSkipYoutube };

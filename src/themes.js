@@ -13,72 +13,72 @@ const THEMES = {
   heartbreak: {
     music: 'heartbreak',
     tone: 'loss of love, the ache of someone leaving, missing a person',
-    queries: ['neon rain street', 'tokyo night reflection', 'car lights rain night', 'blue neon dark', 'wet city night'],
+    queries: ['rain on glass dark', 'dark ocean night calm', 'empty foggy road night', 'dim streetlight fog', 'moody dark sky'],
   },
   loneliness: {
     music: 'heartbreak',
     tone: 'being alone, silence, nights spent by yourself, feeling unseen',
-    queries: ['empty subway night', 'neon corridor dark', 'night city bokeh', 'rain window neon', 'dark alley lights'],
+    queries: ['lone streetlight fog', 'rain window dark minimal', 'empty corridor shadow', 'quiet dark room window', 'misty night forest'],
   },
   letting_go: {
     music: 'heartbreak',
     tone: 'moving on, accepting an ending, releasing what you cannot keep',
-    queries: ['highway night lights', 'purple neon sky', 'city skyline dusk', 'bridge lights night', 'car window night'],
+    queries: ['misty dark mountain', 'dusk ocean minimal dark', 'empty highway fog dusk', 'calm lake fog night', 'dark twilight clouds'],
   },
   self_respect: {
     music: 'growth',
     tone: 'knowing your worth, walking away, refusing to be treated cheaply',
-    queries: ['neon silhouette dark', 'red light portrait', 'minimalist mirror dark', 'fashion night street', 'rim light silhouette'],
+    queries: ['dark minimalist shadow', 'silhouette fog minimal', 'minimalist concrete dark', 'dim architecture shadow', 'dark matte texture'],
   },
   growth: {
     music: 'growth',
     tone: 'becoming better slowly, small daily gains, compounding effort',
-    queries: ['modern architecture night', 'glass skyscraper lights', 'dark desk setup neon', 'geometric light shadow', 'urban neon glow'],
+    queries: ['minimalist architecture shadow', 'sunrise fog mountain dark', 'dark desk minimal light', 'geometric shadow dark', 'misty pine trees dark'],
   },
   discipline: {
     music: 'growth',
     tone: 'doing it when nobody is watching, routine over mood, self control',
-    queries: ['dark gym neon', 'night running city', 'minimalist concrete dark', 'late night laptop glow', 'boxing ring dark'],
+    queries: ['minimalist concrete shadow', 'early morning fog road', 'dark minimal stairs', 'shadow wall texture dark', 'empty quiet street dawn'],
   },
   ambition: {
     music: 'growth',
     tone: 'wanting more, hunger for a bigger life, the cost of a dream',
-    queries: ['cyberpunk skyline night', 'penthouse window city', 'sports car night neon', 'downtown lights aerial', 'tower night fog'],
+    queries: ['dark mountain peak fog', 'minimalist skyscraper fog', 'night horizon calm dark', 'dark glass reflection', 'moody tower clouds'],
   },
   confidence: {
     music: 'motivation',
     tone: 'quiet self belief, no need to prove anything, owning your presence',
-    queries: ['dramatic neon portrait', 'black suit night city', 'studio rim light', 'neon crosswalk night', 'shadow portrait dark'],
+    queries: ['dramatic shadow minimal', 'dark studio texture', 'silhouette window light', 'monochrome fog minimal', 'charcoal gradient dark'],
   },
   success: {
     music: 'motivation',
     tone: 'what winning actually costs, patience, the lonely part of the climb',
-    queries: ['city aerial night', 'luxury dark interior', 'futuristic skyscraper', 'rooftop neon night', 'gold light trails'],
+    queries: ['dark luxury minimal interior', 'calm skyline dusk fog', 'minimalist dark marble', 'misty ridge sunrise dark', 'subtle light dark room'],
   },
   motivation: {
     music: 'motivation',
     tone: 'pushing through, refusing to quit, starting again after failure',
-    queries: ['red neon dark', 'lightning city night', 'light trails highway', 'headlights night fog', 'neon wave abstract'],
+    queries: ['storm clouds dark moody', 'empty road dawn fog', 'single light dark room', 'dark ocean waves moody', 'minimalist black texture'],
   },
   life_lessons: {
     music: 'motivation',
     tone: 'hard truths learned late, hindsight, what experience teaches',
-    queries: ['streetlights fog night', 'minimalist architecture shadow', 'clock neon dark', 'rainy neon reflection', 'subway motion blur'],
+    queries: ['streetlights fog night', 'minimalist shadow wall', 'rainy window quiet dark', 'misty bridge minimal', 'dark autumn fog trees'],
   },
   reality: {
     music: 'motivation',
     tone: 'how people actually behave, money and respect, unromantic truths',
-    queries: ['neon crowd blur', 'train window night', 'city rain headlights', 'mirror neon reflection', 'dark urban street'],
+    queries: ['dark urban fog minimal', 'empty train station night', 'wet asphalt light reflection', 'minimalist dark alley', 'monochrome shadow street'],
   },
   friendship: {
     music: 'growth',
     tone: 'who stays, who leaves, loyalty between friends',
-    queries: ['friends night neon', 'two silhouettes city', 'rooftop lights friends', 'night street walking', 'coffee shop night'],
+    queries: ['two silhouettes fog dusk', 'quiet cafe window night', 'warm lamp dark room', 'bench fog park night', 'calm streetlamp evening'],
   },
   emotional_intelligence: {
     music: 'growth',
     tone: 'reading people, staying calm, choosing your battles, empathy',
-    queries: ['abstract neon dark', 'calm water reflection night', 'minimalist dark room', 'cyan light gradient', 'soft bokeh night'],
+    queries: ['calm dark water reflection', 'minimalist dark room', 'soft fog gradient dark', 'still lake twilight dark', 'abstract dark smoke'],
   },
   // Seasonal: only enters rotation inside the New Year window below, so these
   // lines never leak into July. Phase-aware selection keeps the arc: year-end
@@ -87,7 +87,7 @@ const THEMES = {
     music: 'growth',
     seasonal: true,
     tone: 'the year ending, the lies of January, time passing, starting again without ceremony',
-    queries: ['neon fireworks night', 'midnight city skyline', 'sparkler dark bokeh', 'winter neon street', 'confetti dark lights'],
+    queries: ['midnight dark skyline fog', 'minimalist night sky stars', 'quiet winter fog night', 'warm spark dark bokeh', 'calm horizon dawn dark'],
   },
 };
 

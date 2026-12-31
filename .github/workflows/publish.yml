@@ -77,6 +77,11 @@ env:
   # 5:20 PM IST = English, 9:10 PM IST = Hinglish. YouTube Shorts always stays English.
   HINGLISH_MODE: 'auto'
 
+  # 7-day YouTube test (Jan 1-7, 2027): 1 Short/day on the 5:20 PM IST slot only,
+  # using moody curated Audio Library tracks (skipping upbeat/country/hum outliers).
+  YT_ONCE_DAILY: '1'
+  YT_MOODY_MUSIC: '1'
+
   # Attach Instagram's licensed audio natively. YouTube cannot attach library
   # music through the API, so it gets a second render with a claim-free bed from
   # assets/music/youtube/<mood>/ (falls back to the CC BY pool).
