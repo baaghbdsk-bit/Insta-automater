@@ -73,9 +73,9 @@ env:
   # detail gates. Falls back to the seed bank only when the LLM is unavailable.
   LINES_V2: '1'
 
-  # Hinglish 50/50 split on Instagram account 0 (+ linked Vishnu Speaks FB Page) only:
-  # 5:20 PM IST = English, 9:10 PM IST = Hinglish. YouTube Shorts always stays English.
-  HINGLISH_MODE: 'auto'
+  # 1-week Hinglish test (Jan 1-7, 2027) on Instagram account 0 (@justspeak_1999)
+  # + linked Vishnu Speaks FB Page: BOTH slots in Hinglish. YouTube Shorts stays English.
+  HINGLISH_MODE: 'only'
 
   # 7-day YouTube test (Jan 1-7, 2027): 1 Short/day on the 5:20 PM IST slot only,
   # using moody curated Audio Library tracks (skipping upbeat/country/hum outliers).

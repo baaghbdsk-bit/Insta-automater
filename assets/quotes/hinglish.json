@@ -217,6 +217,330 @@
       "structure": "reversal",
       "status": "approved",
       "flags": []
+    },
+    {
+      "id": "hg-hb-009",
+      "line": "Kisi ki yaad aana galat nahi hai. Galat tab hota hai jab tum us insaan ke liye apna aaj rok dete ho.",
+      "mood": "heartbreak",
+      "theme": "letting_go",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-010",
+      "line": "Jitna zyada kisi ke liye available rahoge, utni hi jaldi log tumhari value bhool jaate hain.",
+      "mood": "heartbreak",
+      "theme": "heartbreak",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-011",
+      "line": "Kuch log sirf yaadon mein acche lagte hain. Zindagi mein wapas aate hi phir wahi dard de jaate hain.",
+      "mood": "heartbreak",
+      "theme": "letting_go",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-012",
+      "line": "Raat ko sabse zyada shor bahar nahi, us dimaag mein hota hai jisko kisi ne sunna zaroori nahi samjha.",
+      "mood": "heartbreak",
+      "theme": "loneliness",
+      "structure": "observation",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-013",
+      "line": "Baat khatam isliye nahi hui ki mere paas kehne ko kuch nahi tha. Bas ab ladkar rukna manzoor nahi tha.",
+      "mood": "heartbreak",
+      "theme": "letting_go",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-014",
+      "line": "Log bolte hain move on kar lo, par kisi ko ye samajh nahi aata ki aadat chhootne mein dil lagta hai.",
+      "mood": "heartbreak",
+      "theme": "heartbreak",
+      "structure": "observation",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-015",
+      "line": "Kabhi-kabhi tum insaan ko nahi, us insaan ke saath wale apne purane version ko yaad kar rahe hote ho.",
+      "mood": "heartbreak",
+      "theme": "loneliness",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-016",
+      "line": "Trust tootne ki awaaz nahi hoti, par uske baad har acchi baat pe bhi dil shaq karna seekh jaata hai.",
+      "mood": "heartbreak",
+      "theme": "heartbreak",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-017",
+      "line": "Sabse lonely feeling woh nahi jab tum akele ho. Sabse lonely woh hai jab sabke beech hokar bhi koi apna na lage.",
+      "mood": "heartbreak",
+      "theme": "loneliness",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-018",
+      "line": "Jisne jaana hota hai woh bina wajah bhi chala jaata hai. Aur jo rukna chahta hai woh har jhagde ke baad bhi baat karta hai.",
+      "mood": "heartbreak",
+      "theme": "heartbreak",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-019",
+      "line": "Maine unki khamoshi ko bhi samajhne ki koshish ki. Par unhe meri seedhi si baat bhi galat lagi.",
+      "mood": "heartbreak",
+      "theme": "heartbreak",
+      "structure": "observation",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-hb-020",
+      "line": "Aaj jo log tumhe ignoring se todna chahte hain, kal wahi sochenge ki tum itne shaant kaise ho gaye.",
+      "mood": "heartbreak",
+      "theme": "letting_go",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-009",
+      "line": "Jitni jaldi tum logo ko please karna band karoge, utni hi jaldi tum apni asli zindagi jeena shuru karoge.",
+      "mood": "growth",
+      "theme": "self_respect",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-010",
+      "line": "Chhote habits boring lagte hain, par wahi boring din tumhe un logo se aage le jaate hain jo sirf hype mein jeete hain.",
+      "mood": "growth",
+      "theme": "discipline",
+      "structure": "observation",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-011",
+      "line": "Apna circle chhota rakho. Har koi tumhare growth ko cheer karne ke liye nahi, bas compare karne ke liye baitha hai.",
+      "mood": "growth",
+      "theme": "friendship",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-012",
+      "line": "Maturity ye nahi ki har baat pe react karo. Maturity ye hai ki dekho, samjho, aur bina bole aage badh jao.",
+      "mood": "growth",
+      "theme": "emotional_intelligence",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-013",
+      "line": "Overthinking ne kisi ka future better nahi kiya. Ek rough action bhi das perfect plans se zyada kaam aata hai.",
+      "mood": "growth",
+      "theme": "growth",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-014",
+      "line": "Khud ke saath lonely rehna seekh lo. Uske baad koi bhi insaan tumhe apni zaroorat se control nahi kar payega.",
+      "mood": "growth",
+      "theme": "self_respect",
+      "structure": "minimal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-015",
+      "line": "Aaj kal log sirf tumhara current status dekhte hain. Isliye complain kam karo aur apni skill chupchap sharp karo.",
+      "mood": "growth",
+      "theme": "ambition",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-016",
+      "line": "Jis din tumhe khud ki izzat dusron ke validation se zyada pyaari lagegi, us din se tum unstoppable ban jaoge.",
+      "mood": "growth",
+      "theme": "self_respect",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-017",
+      "line": "Har ladai jeetna zaroori nahi hota. Kuch logon ko unki soch ke saath chhod dena hi sabse badi jeet hai.",
+      "mood": "growth",
+      "theme": "emotional_intelligence",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-018",
+      "line": "Consistency sexy nahi lagti, par saal ke end mein jo result dikhta hai woh sirf usi ki wajah se aata hai.",
+      "mood": "growth",
+      "theme": "discipline",
+      "structure": "observation",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-019",
+      "line": "Agar dosti nibhane ke liye tumhe har baar jhukna pade, toh woh dosti nahi bas ek silent compromise hai.",
+      "mood": "growth",
+      "theme": "friendship",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-gr-020",
+      "line": "Naya saal sirf calendar badalta hai. Agar habits purani rahi, toh December mein phir wahi afsos milega.",
+      "mood": "growth",
+      "theme": "growth",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-009",
+      "line": "Jab tak tum dusron ke standards pe khud ko judge karoge, apni race jeet kar bhi haare hue feel karoge.",
+      "mood": "motivation",
+      "theme": "confidence",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-010",
+      "line": "Log tumhari kahaani tabhi sunte hain jab usme jeet hoti hai. Isliye beech raste mein rukna option nahi hai.",
+      "mood": "motivation",
+      "theme": "success",
+      "structure": "observation",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-011",
+      "line": "Kisi ke bharose apna mood aur future mat chhodo. Jo insaan khud pe rely karta hai, wahi sabse zyada stable rehta hai.",
+      "mood": "motivation",
+      "theme": "confidence",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-012",
+      "line": "Akele rehna aur akela mehsoos karna alag baat hai. Jis din apni company pasand aa gayi, zindagi aasaan ho jayegi.",
+      "mood": "motivation",
+      "theme": "life_lessons",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-013",
+      "line": "Duniya sabse pehle unhe respect deti hai jo apna time waste nahi karte. Baaki sab bas polite reh jaate hain.",
+      "mood": "motivation",
+      "theme": "reality",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-014",
+      "line": "Har bura phase kuch chheenta nahi hai. Kabhi-kabhi woh bas kamzor aadatein aur nakli log hataata hai.",
+      "mood": "motivation",
+      "theme": "life_lessons",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-015",
+      "line": "Bina risk ke sirf regret bada hota hai. Ek baar try karke fail hona, poori zindagi sochte rehne se better hai.",
+      "mood": "motivation",
+      "theme": "motivation",
+      "structure": "reversal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-016",
+      "line": "Success koi magic moment nahi hai. Ye bas roz un kaamon ko karne ki aadat hai jinko baaki log kal pe taalte hain.",
+      "mood": "motivation",
+      "theme": "success",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-017",
+      "line": "Jitna zyada log tumhe under-estimate karte hain, utna hi easy hota hai bina shor ke unhe galat sabit karna.",
+      "mood": "motivation",
+      "theme": "confidence",
+      "structure": "observation",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-018",
+      "line": "Life mein sirf do log sach bolte hain — ek waqt, aur ek woh jab tumhare paas dene ko kuch nahi bachta.",
+      "mood": "motivation",
+      "theme": "reality",
+      "structure": "insight",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-019",
+      "line": "Tumhara aaj ka excuse, kal ka sabse bada regret banega. Aaj thoda mushkil hai, par kal proud feel karoge.",
+      "mood": "motivation",
+      "theme": "motivation",
+      "structure": "minimal",
+      "status": "approved",
+      "flags": []
+    },
+    {
+      "id": "hg-mo-020",
+      "line": "Kisi ki race dekh kar apni speed mat kharab karo. Tumhara time aayega, bas apna kaam imaandari se karte raho.",
+      "mood": "motivation",
+      "theme": "life_lessons",
+      "structure": "minimal",
+      "status": "approved",
+      "flags": []
     }
   ]
 }

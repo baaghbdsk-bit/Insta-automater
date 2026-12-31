@@ -116,10 +116,10 @@ test('new year picks follow the date phase', () => {
   assert.equal(newYearPhase(new Date('2027-07-04T06:00:00Z')), null);
 });
 
-test('hinglish bank loads 24 unique approved lines and alternates 50/50 by IST slot', () => {
+test('hinglish bank loads 60 unique approved lines and alternates 50/50 by IST slot', () => {
   const hg = bank.loadHinglish().lines;
-  assert.equal(hg.length, 24);
-  assert.equal(new Set(hg.map((l) => l.id)).size, 24);
+  assert.equal(hg.length, 60);
+  assert.equal(new Set(hg.map((l) => l.id)).size, 60);
   assert.ok(hg.every((l) => l.status === 'approved' && MUSIC_MOODS.includes(l.mood)));
   assert.ok(hg.every((l) => l.line.length >= 18 && l.line.length <= 220));
 
